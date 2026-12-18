@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Christmas Build Jam · Resources</title>
+<meta name="description" content="Tools, APIs, and local references for GDG San Antonio's Christmas Build Jam." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #0A0A0A; --ink-2: #141414; --cream: #F4ECDC; --cream-dim: #cdc2ad;
+    --accent: #CE1126; --accent-2: #009A44; --gold: #E8A33D; --line: rgba(244,236,220,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink); color: var(--cream);
+    font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; transition: 0.2s; }
+  a:hover { color: var(--cream); }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 60px;
+  }
+  .nav-brand { font-family: "Space Mono", monospace; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream-dim); }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { font-family: "Space Mono", monospace; font-size: 0.78rem; color: var(--cream-dim); border-bottom: none; }
+  .nav-links a:hover { color: var(--cream); }
+
+  .page-header { padding: 64px 32px 48px; max-width: 860px; margin: 0 auto; }
+  .page-eyebrow { font-family: "Space Mono", monospace; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .page-title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: -0.02em; margin-bottom: 16px; }
+  .page-desc { color: var(--cream-dim); font-size: 1rem; max-width: 560px; line-height: 1.7; }
+
+  .warning-banner {
+    max-width: 860px; margin: 0 auto 32px; padding: 0 32px;
+  }
+  .warning-banner .alert {
+    background: rgba(206,17,38,0.06); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 20px;
+  }
+  .alert-title { font-family: "Space Mono", monospace; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+  .alert p { font-size: 0.92rem; color: var(--cream-dim); line-height: 1.6; }
+
+  .resources-body { max-width: 860px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* Foundational resources — always shown */
+  .resource-section { margin-bottom: 56px; }
+  .rs-header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .rs-tag { font-family: "Space Mono", monospace; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .rs-title { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; }
+  .rs-desc { color: var(--cream-dim); font-size: 0.9rem; margin-top: 6px; }
+
+  .resource-list { display: flex; flex-direction: column; gap: 12px; }
+  .resource-item {
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 4px;
+    transition: border-color 0.2s;
+  }
+  .resource-item:hover { border-color: rgba(244,236,220,0.2); }
+  .resource-name { font-weight: 600; font-size: 0.95rem; }
+  .resource-desc { font-size: 0.85rem; color: var(--cream-dim); line-height: 1.5; }
+  .resource-link { font-family: "Space Mono", monospace; font-size: 0.75rem; color: var(--accent-2); margin-top: 4px; }
+  .resource-link:hover { color: var(--cream); }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 40px 32px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand { font-family: "Space Mono", monospace; font-size: 0.78rem; color: var(--cream-dim); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { font-family: "Space Mono", monospace; font-size: 0.78rem; color: var(--cream-dim); border-bottom: none; }
+  .footer-links a:hover { color: var(--cream); }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 16px; }
+    .page-header, .warning-banner, .resources-body { padding-left: 16px; padding-right: 16px; }
+    footer { padding: 32px 16px; flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">GDG San Antonio</span>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="codelab.html">Codelab</a>
+    <a href="https://github.com/GDG-SAN-ANTONIO/christmas-build-jam" target="_blank">GitHub ↗</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <p class="page-eyebrow">Christmas Build Jam: Holiday Edition</p>
+  <h1 class="page-title">Tools &amp; Resources</h1>
+  <p class="page-desc">Official Google tools, Gemini starter references, and San Antonio ideas to ground your holiday build.</p>
+</div>
+
+<div class="warning-banner">
+  <div class="alert">
+    <div class="alert-title">⚠️ Verify everything</div>
+    <p>Treat every AI output as a draft to verify — especially store hours, prices, food allergies, and safety rules. Keep personal info (like real home addresses) out of prompts.</p>
+  </div>
+</div>
+
+<div class="resources-body">
+
+  <!-- Foundational resources — always include this section -->
+  <div class="resource-section">
+    <div class="rs-header">
+      <p class="rs-tag">All Tracks</p>
+      <h2 class="rs-title">Foundational Tools</h2>
+      <p class="rs-desc">Everything you need for any track at tonight's jam.</p>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-name">Google Antigravity</span>
+        <span class="resource-desc">Download the agentic IDE that builds, runs, and tests your project with you.</span>
+        <a class="resource-link" href="https://antigravity.google/download" target="_blank">antigravity.google/download →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">Google AI Studio</span>
+        <span class="resource-desc">Create your free Gemini API key (free tier covers the whole event).</span>
+        <a class="resource-link" href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">Gemini API Docs (Python SDK)</span>
+        <span class="resource-desc">Reference docs for the <code>google-genai</code> Python SDK used in all starter kits.</span>
+        <a class="resource-link" href="https://ai.google.dev/gemini-api/docs" target="_blank">ai.google.dev/gemini-api/docs →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">Google Agent Development Kit (ADK)</span>
+        <span class="resource-desc">Optional framework if you want to take your prototype into multi-step agent workflows.</span>
+        <a class="resource-link" href="https://google.github.io/adk-docs/" target="_blank">google.github.io/adk-docs →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track 1: Gift Genie -->
+  <div class="resource-section">
+    <div class="rs-header">
+      <p class="rs-tag">Track 01 · 🎁 Gift Genie</p>
+      <h2 class="rs-title">Gift Genie Resources</h2>
+      <p class="rs-desc">Local San Antonio gift spots and structured output ideas for personalized shopping.</p>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-name">Visit San Antonio — Shopping &amp; Local Markets</span>
+        <span class="resource-desc">Local neighborhoods like Historic Market Square, Historic Pearl, and La Villita for authentic SA gift suggestions.</span>
+        <a class="resource-link" href="https://www.visitsanantonio.com/things-to-do/shopping/" target="_blank">visitsanantonio.com →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">Gemini Structured Outputs (JSON)</span>
+        <span class="resource-desc">Return clean JSON with 3 price tiers, store ideas, and card messages so your UI renders neat gift cards.</span>
+        <a class="resource-link" href="https://ai.google.dev/gemini-api/docs/structured-output" target="_blank">ai.google.dev/gemini-api/docs/structured-output →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track 2: Tamale Table -->
+  <div class="resource-section">
+    <div class="rs-header">
+      <p class="rs-tag">Track 02 · 🫔 Tamale Table</p>
+      <h2 class="rs-title">Tamale Table Resources</h2>
+      <p class="rs-desc">Ideas for recipe scaling, aisle-grouped grocery lists, and backwards prep timelines.</p>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-name">USDA FoodData Central</span>
+        <span class="resource-desc">Verify ingredient substitutions and allergen details for dietary adaptations.</span>
+        <a class="resource-link" href="https://fdc.nal.usda.gov/" target="_blank">fdc.nal.usda.gov →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">Gemini Structured Outputs</span>
+        <span class="resource-desc">Great for separating the response into Recipe, Store-Sorted Grocery List, and Backwards Timeline sections.</span>
+        <a class="resource-link" href="https://ai.google.dev/gemini-api/docs/structured-output" target="_blank">ai.google.dev/gemini-api/docs/structured-output →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track 3: Santa's Inbox -->
+  <div class="resource-section">
+    <div class="rs-header">
+      <p class="rs-tag">Track 03 · 🎅 Santa's Inbox</p>
+      <h2 class="rs-title">Santa's Inbox Resources</h2>
+      <p class="rs-desc">Guardrails and printable styling tips for kid-safe North Pole replies and certificates.</p>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-name">Gemini Safety &amp; System Instructions</span>
+        <span class="resource-desc">Use strict system instructions to keep replies kind, skip real addresses, and avoid promising expensive gifts.</span>
+        <a class="resource-link" href="https://ai.google.dev/gemini-api/docs/system-instructions" target="_blank">ai.google.dev/gemini-api/docs/system-instructions →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">CSS @media print (MDN)</span>
+        <span class="resource-desc">Turn the Nice List certificate into a clean one-click printable PDF right from the browser.</span>
+        <a class="resource-link" href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media" target="_blank">developer.mozilla.org →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track 4: Secret Santa Matcher -->
+  <div class="resource-section">
+    <div class="rs-header">
+      <p class="rs-tag">Track 04 · 🎄 Secret Santa Matcher</p>
+      <h2 class="rs-title">Secret Santa Matcher Resources</h2>
+      <p class="rs-desc">Keep the draw deterministic in Python and use Gemini strictly for gift hints and reveal notes.</p>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-name">Python random module Docs</span>
+        <span class="resource-desc">Power fair, constraint-checked draws in Python (no AI bias or accidental self/spouse matches).</span>
+        <a class="resource-link" href="https://docs.python.org/3/library/random.html" target="_blank">docs.python.org →</a>
+      </div>
+      <div class="resource-item">
+        <span class="resource-name">FastAPI Docs</span>
+        <span class="resource-desc">Serve individual spoiler-free reveal links or copyable messages for each participant.</span>
+        <a class="resource-link" href="https://fastapi.tiangolo.com/" target="_blank">fastapi.tiangolo.com →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span class="footer-brand">GDG San Antonio · Friday, December 18 · Geekdom, 3rd Floor, San Antonio</span>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="codelab.html">Codelab</a>
+    <a href="https://github.com/GDG-SAN-ANTONIO/christmas-build-jam" target="_blank">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Christmas Build Jam · Codelab</title>
+<meta name="description" content="A step-by-step walkthrough to build and ship an AI-powered application using Antigravity." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --ink-2: #141414;
+    --cream: #F4ECDC;
+    --cream-dim: #cdc2ad;
+    --accent: #CE1126;
+    --accent-2: #009A44;
+    --gold: #CE1126;
+    --clay: #CE1126;
+    --teal: #009A44;
+    --indigo: #CE1126;
+    --green: #009A44;
+    --line: rgba(244,236,220,.14);
+    --sidebar-w: 320px;
+    --header-h: 70px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: "Public Sans", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a { color: var(--gold); text-decoration: none; border-bottom: 1px dashed rgba(206,17,38,0.4); transition: 0.2s; }
+  a:hover { color: var(--cream); border-bottom-color: var(--cream); }
+
+  .mono { font-family: "Space Mono", monospace; }
+  .display { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; }
+
+  .header {
+    height: var(--header-h);
+    background: rgba(20, 20, 20, 0.72);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 10;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .back-home {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Space Mono", monospace; font-size: 0.85rem; color: var(--cream-dim);
+    border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px; transition: 0.2s;
+  }
+  .back-home:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+  .header-title { font-size: 1.15rem; letter-spacing: -0.01em; }
+  .header-right {
+    display: flex; align-items: center; gap: 20px;
+    font-family: "Space Mono", monospace; font-size: 0.85rem; color: var(--cream-dim);
+  }
+  .time-remaining {
+    background: rgba(206, 17, 38, 0.1); color: var(--gold);
+    padding: 4px 10px; border-radius: 6px; font-weight: 700;
+  }
+
+  .progress-container { position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--line); }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.3s ease; }
+
+  .app-body { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+  .sidebar {
+    width: var(--sidebar-w); background: var(--ink-2);
+    border-right: 1px solid var(--line); display: flex; flex-direction: column;
+    overflow-y: auto; flex-shrink: 0; transition: transform 0.3s ease;
+  }
+  .steps-list { list-style: none; padding: 16px 0; }
+  .step-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 24px;
+    cursor: pointer; transition: background 0.2s, border-left 0.2s; border-left: 3px solid transparent;
+  }
+  .step-item:hover { background: rgba(244, 236, 220, 0.03); }
+  .step-item.active { background: rgba(206, 17, 38, 0.05); border-left-color: var(--gold); }
+  .step-item.completed .step-num { background: var(--green); color: var(--ink); border-color: var(--green); }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Space Mono", monospace; font-size: 0.75rem; flex-shrink: 0; transition: 0.2s; background: var(--ink);
+  }
+  .step-info { display: flex; flex-direction: column; gap: 2px; }
+  .step-label { font-size: 0.92rem; font-weight: 500; color: var(--cream-dim); transition: color 0.2s; }
+  .step-item.active .step-label { color: var(--cream); font-weight: 700; }
+  .step-time { font-family: "Space Mono", monospace; font-size: 0.72rem; color: rgba(244, 236, 220, 0.4); }
+  .step-checkbox {
+    margin-left: auto; width: 16px; height: 16px; border-radius: 4px;
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; color: transparent; transition: 0.2s;
+  }
+  .step-item.completed .step-checkbox { background: var(--green); border-color: var(--green); color: var(--ink); }
+
+  .content-container {
+    flex: 1; overflow-y: auto; padding: 48px 24px;
+    display: flex; justify-content: center; background: var(--ink); position: relative;
+  }
+  .content-wrap { max-width: 780px; width: 100%; display: flex; flex-direction: column; }
+  .step-section { display: none; animation: fadeIn 0.35s ease forwards; }
+  .step-section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1.step-title { font-family: "Bricolage Grotesque", sans-serif; font-size: 2.3rem; line-height: 1.1; margin-bottom: 24px; letter-spacing: -0.02em; }
+  p { font-size: 1.05rem; color: var(--cream-dim); margin-bottom: 20px; line-height: 1.7; }
+  h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.6rem; margin: 32px 0 16px; letter-spacing: -0.01em; }
+  h3 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.25rem; margin: 24px 0 12px; }
+  ul, ol { margin-bottom: 20px; padding-left: 24px; color: var(--cream-dim); }
+  li { margin-bottom: 8px; line-height: 1.6; }
+  strong { color: var(--cream); }
+
+  .alert {
+    padding: 20px; border-radius: 12px; margin: 24px 0;
+    border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+  }
+  .alert-title {
+    font-family: "Space Mono", monospace; font-size: 0.85rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px;
+  }
+  .alert-tip { background: rgba(0, 154, 68, 0.06); border-left: 4px solid var(--green); border-color: var(--green) var(--line) var(--line) var(--green); }
+  .alert-tip .alert-title { color: var(--green); }
+  .alert-warning { background: rgba(206, 17, 38, 0.06); border-left: 4px solid var(--gold); border-color: var(--gold) var(--line) var(--line) var(--gold); }
+  .alert-warning .alert-title { color: var(--gold); }
+  .alert-checkpoint { background: rgba(244, 236, 220, 0.03); border-left: 4px solid var(--cream-dim); border-color: var(--cream-dim) var(--line) var(--line) var(--cream-dim); }
+  .alert-checkpoint .alert-title { color: var(--cream); }
+
+  .code-container { position: relative; margin: 20px 0; }
+  pre {
+    background: #090704; border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; overflow-x: auto; font-family: "Space Mono", monospace;
+    font-size: 0.9rem; line-height: 1.6; color: var(--cream);
+  }
+  pre .c { color: rgba(244, 236, 220, 0.4); }
+  pre .p { color: var(--gold); font-weight: 700; }
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px; background: rgba(244, 236, 220, 0.05);
+    border: 1px solid var(--line); color: var(--cream-dim); padding: 6px 12px;
+    border-radius: 6px; font-family: "Space Mono", monospace; font-size: 0.72rem; cursor: pointer; transition: 0.2s;
+  }
+  .copy-btn:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+
+  table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.95rem; }
+  th, td { padding: 12px 16px; border: 1px solid var(--line); text-align: left; }
+  th { background: var(--ink-2); font-weight: 700; }
+  tr:nth-child(even) td { background: rgba(254, 254, 254, 0.01); }
+
+  .footer-nav {
+    height: 72px; background: var(--ink-2); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0; z-index: 10;
+  }
+  .nav-btn {
+    font-family: "Space Mono", monospace; font-weight: 700; font-size: 0.85rem;
+    padding: 10px 22px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: transparent; color: var(--cream);
+  }
+  .nav-btn:hover { border-color: var(--cream); background: rgba(244, 236, 220, 0.05); }
+  .nav-btn.primary { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .nav-btn.primary:hover { transform: translateY(-1px); background: var(--cream); border-color: var(--cream); color: var(--ink); }
+  .nav-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+  .menu-toggle {
+    display: none; background: transparent; border: 1px solid var(--line); color: var(--cream);
+    width: 40px; height: 40px; border-radius: 8px; cursor: pointer; align-items: center; justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { position: absolute; top: 0; left: 0; bottom: 0; z-index: 5; transform: translateX(-100%); width: 290px; }
+    .sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+    .menu-toggle { display: flex; }
+    .header-title { font-size: 1rem; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  .paste-label {
+    font-family: "Space Mono", monospace; font-size: 0.78rem; font-weight: 700;
+    color: var(--green); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; display: block;
+  }
+
+  /* TRACKS OPTIONAL — track selection grid; remove this block for code-along events */
+  .track-select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+  .track-select-card {
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+    cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column; gap: 10px; position: relative; border-left: 4px solid var(--c);
+  }
+  .track-select-card:hover { transform: translateY(-2px); border-color: var(--c); }
+  .track-select-card.selected { border-color: var(--c); background: rgba(244,236,220,0.02); box-shadow: 0 0 15px rgba(244,236,220,0.05); }
+  .tsc-header { display: flex; align-items: center; gap: 8px; }
+  .tsc-emoji { font-size: 1.5rem; }
+  .tsc-title { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.15rem; font-weight: 800; }
+  .tsc-desc { font-size: 0.82rem; color: var(--cream-dim); line-height: 1.4; margin-bottom: 8px; }
+  .tsc-btn {
+    margin-top: auto; font-family: "Space Mono", monospace; font-size: 0.72rem; font-weight: 700;
+    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: transparent; color: var(--cream-dim); cursor: pointer; transition: 0.2s; text-align: center;
+  }
+  .track-select-card:hover .tsc-btn { border-color: var(--c); color: var(--cream); }
+  .track-select-card.selected .tsc-btn { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+
+  .spec-field { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .spec-input {
+    background: #090704; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
+    font-family: "Public Sans", sans-serif; font-size: 0.95rem; color: var(--cream); width: 100%; transition: border-color 0.2s;
+  }
+  .spec-input:focus { outline: none; border-color: var(--cream-dim); }
+  .spec-input::placeholder { color: rgba(244,236,220,0.3); }
+  .spec-generate-btn {
+    font-family: "Space Mono", monospace; font-size: 0.85rem; font-weight: 700;
+    padding: 12px 24px; border-radius: 8px; border: none; background: var(--green);
+    color: var(--ink); cursor: pointer; transition: 0.2s; margin-top: 8px;
+  }
+  .spec-generate-btn:hover { background: var(--cream); }
+  #custom-prompt-text { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-chevron" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+  <symbol id="icon-arrow-back" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+</svg>
+
+<header class="header">
+  <div class="header-left">
+    <button class="menu-toggle" id="menu-btn" aria-label="Toggle Navigation">
+      <svg width="24" height="24"><use href="#icon-menu"/></svg>
+    </button>
+    <a class="back-home" href="index.html">
+      <svg width="16" height="16" style="vertical-align: middle;"><use href="#icon-arrow-back"/></svg>
+      Home
+    </a>
+    <h1 class="header-title display">Christmas Build Jam · Codelab</h1>
+  </div>
+  <div class="header-right">
+    <a href="resources.html" style="font-family:'Space Mono',monospace;font-size:.8rem;border:1px solid var(--line);padding:6px 14px;border-radius:20px;color:var(--cream-dim);transition:.2s;text-decoration:none;" onmouseover="this.style.background='var(--cream)';this.style.color='var(--ink)';this.style.borderColor='var(--cream)'" onmouseout="this.style.background='';this.style.color='var(--cream-dim)';this.style.borderColor='var(--line)'">Resources</a>
+    <span class="time-remaining" id="time-badge">75 min left</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-indicator"></div>
+  </div>
+</header>
+
+<div class="app-body">
+  <nav class="sidebar" id="sidebar-panel">
+    <ul class="steps-list">
+      <li class="step-item active" data-step="1">
+        <div class="step-num">1</div>
+        <div class="step-info">
+          <span class="step-label">Set Up Antigravity</span>
+          <span class="step-time">5 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="2">
+        <div class="step-num">2</div>
+        <div class="step-info">
+          <span class="step-label">Install Tools &amp; Clone the Kit</span>
+          <span class="step-time">10 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="3">
+        <div class="step-num">3</div>
+        <div class="step-info">
+          <span class="step-label">Pick Your Track &amp; Open It</span>
+          <span class="step-time">5 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="4">
+        <div class="step-num">4</div>
+        <div class="step-info">
+          <span class="step-label">Align on the Spec</span>
+          <span class="step-time">10 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="5">
+        <div class="step-num">5</div>
+        <div class="step-info">
+          <span class="step-label">Plan Your Architecture</span>
+          <span class="step-time">10 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="6">
+        <div class="step-num">6</div>
+        <div class="step-info">
+          <span class="step-label">Build &amp; Verify with Tests</span>
+          <span class="step-time">15 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="7">
+        <div class="step-num">7</div>
+        <div class="step-info">
+          <span class="step-label">Connect Your Gemini Key</span>
+          <span class="step-time">5 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="8">
+        <div class="step-num">8</div>
+        <div class="step-info">
+          <span class="step-label">Launch, Smoke-Test &amp; Demo</span>
+          <span class="step-time">15 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="content-container">
+    <div class="content-wrap">
+
+      <!-- Step 1 -->
+      <section class="step-section active" id="sec-1">
+        <h1 class="step-title">1. Set Up Antigravity</h1>
+        <p>Welcome to <strong>Christmas Build Jam: Holiday Edition</strong>! In the next 75 minutes, you'll go from a starter prompt to a live, browser-based holiday AI app using <strong>Google Antigravity</strong> and the <strong>Gemini API</strong>.</p>
+
+        <h2>What You'll Build</h2>
+        <p>A real Python + FastAPI web app with a clean browser UI, backed by Gemini and automated tests. Instead of coding everything by hand, you'll follow an <strong>agent-first workflow</strong>: <em>Align on Spec → Plan Blueprint → Build &amp; Verify → Live Demo</em>.</p>
+
+        <h2>Prerequisites</h2>
+        <ul>
+          <li>A laptop (macOS, Windows, or Linux) with a Google account</li>
+          <li>No prior AI or Python experience required — each step has a clear checkpoint</li>
+        </ul>
+
+        <h2>Install &amp; Sign In to Antigravity</h2>
+        <ol>
+          <li>Download Antigravity from <a href="https://antigravity.google/download" target="_blank">antigravity.google/download</a> and run the installer with default settings.</li>
+          <li>Open Antigravity and click <strong>"Sign In"</strong> using your Google account (tip: use the same account you'll use in Google AI Studio later).</li>
+        </ol>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p>Antigravity is open, you're signed in, and the welcome screen is visible.</p>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step-section" id="sec-2">
+        <h1 class="step-title">2. Install Tools &amp; Clone the Kit</h1>
+        <p>Before building, let's make sure <strong>uv</strong> (fast Python manager) and <strong>git</strong> are installed, and download the event starter repo once to your Desktop.</p>
+
+        <h2>⭐ Option A — Let Antigravity handle setup <em style="font-size:.85rem;color:var(--cream-dim);font-style:normal;">(recommended)</em></h2>
+        <ol>
+          <li>On the welcome screen, click <strong>"Open Folder"</strong> and open your <code>Desktop</code> (or create a folder like <code>Desktop/jam-setup</code>).</li>
+          <li>In the model dropdown, select <strong>Gemini 4 Hydrogen</strong> (included on all plans, including Free).</li>
+        </ol>
+
+        <span class="paste-label">📝 Paste this in Antigravity:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Check if uv and git are installed (run `uv --version` and `git --version`).
+If either is missing, install it and ask permission before each install command. Don't install Node.js.
+
+Then clone this repo to my Desktop if it isn't already there:
+https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git
+
+Confirm the exact versions and list the folders inside christmas-build-jam/tracks/.</pre>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Sanity Check — Expected Output</div>
+          <p>Antigravity reports version numbers for <code>uv</code> and <code>git</code> (e.g. <code>uv 0.x.x</code>, <code>git version 2.x</code>) and lists <code>01-gift-genie</code> through <code>04-secret-santa-matcher</code> inside <code>Desktop/christmas-build-jam/tracks/</code>.</p>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🚨 If an install fails</div>
+          <p>Install manually, then restart Antigravity:<br>
+          • <strong>uv:</strong> <a href="https://astral.sh/uv" target="_blank">astral.sh/uv</a><br>
+          • <strong>git:</strong> <a href="https://git-scm.com" target="_blank">git-scm.com</a></p>
+        </div>
+
+        <h2>Option B — Terminal</h2>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>cd ~/Desktop
+git clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git
+uv --version && git --version</pre>
+        </div>
+        <p>If <code>uv</code> is missing, install it from <a href="https://astral.sh/uv" target="_blank">astral.sh/uv</a>.</p>
+      </section>
+
+      <!-- Step 3 — TRACKS OPTIONAL -->
+      <section class="step-section" id="sec-3">
+        <h1 class="step-title">3. Pick Your Track &amp; Open It</h1>
+        <p>Select a track below to configure every prompt and path in the rest of this codelab, then open <strong>just that track folder</strong> as your Antigravity workspace (so <code>@SPEC.md</code> stays focused and clean).</p>
+
+        <div class="track-select-grid" id="track-grid">
+          <!-- Track cards are generated by JavaScript from trackData below. -->
+        </div>
+
+        <div class="alert alert-tip" style="margin-top:24px;">
+          <div class="alert-title">🎄 Not sure which track to pick? Ask Antigravity!</div>
+          <p>Paste the track-picker prompt below into Antigravity — it will explain all 5 options in plain English, ask 3 quick questions, and recommend the best fit for your demo tonight.</p>
+        </div>
+        <span class="paste-label">📝 Optional — Paste this to get a track recommendation:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>You are the track-picker host for GDG San Antonio's Christmas Build Jam.
+Explain the 5 track options below to a beginner in plain, friendly language, then help me pick one. Don't write any code yet.
+
+1. Gift Genie (tracks/01-gift-genie) — who you're shopping for + budget -&gt; 3 gift ideas, local SA stores, card messages.
+2. Tamale Table (tracks/02-tamale-table) — ingredients + guest count + allergies -&gt; scaled holiday recipe, aisle-sorted shopping list, backwards timeline.
+3. Santa's Inbox (tracks/03-santas-inbox) — kid's letter -&gt; warm, kid-safe Santa reply + printable Nice List certificate.
+4. Secret Santa Matcher (tracks/04-secret-santa-matcher) — names, budget, exclusions -&gt; fair Python draw + Gemini gift hints &amp; reveal messages.
+5. Your Idea — bring your own holiday problem with one user and one demoable path.
+
+Ask me 3 short questions: (1) Who are you building for? (2) Funny, useful, or heartwarming? (3) Coding comfort level? Then recommend ONE track and my first test input. Keep it under 2 minutes to read and remind me demos are 2–3 minutes, live working flow only, no slides.</pre>
+        </div>
+
+        <!-- "Bring Your Own" spec builder -->
+        <div id="custom-spec-builder" style="display:none;">
+          <div class="alert alert-tip" style="margin-bottom:16px;">
+            <div class="alert-title">🌟 Build Your Own Spec</div>
+            <p>Answer these three questions. We'll generate your Antigravity prompt from your answers.</p>
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-who">Who is this for?</label>
+            <input type="text" id="spec-who" class="spec-input" placeholder="e.g. Families hosting Christmas dinner with out-of-town guests" />
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-input-field">What's the one thing they type in or upload?</label>
+            <input type="text" id="spec-input-field" class="spec-input" placeholder="e.g. A list of family arrival times and dietary preferences" />
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-moment">What's the magic moment when it works?</label>
+            <input type="text" id="spec-moment" class="spec-input" placeholder="e.g. A clean weekend itinerary with local San Antonio holiday stops" />
+          </div>
+          <button class="spec-generate-btn" id="spec-generate-btn">Generate My Prompt →</button>
+          <div id="custom-prompt-output" style="display:none; margin-top:20px;">
+            <span class="paste-label">📝 Paste this in Antigravity:</span>
+            <div class="code-container">
+              <button class="copy-btn">Copy</button>
+              <pre id="custom-prompt-text"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-tip" id="active-track-tip">
+          <div class="alert-title">Active Track</div>
+          <p>You have selected: <strong class="dyn-track-name">—</strong>. Folder paths and prompt examples throughout this guide are now configured for your track.</p>
+        </div>
+
+        <h2 id="get-your-track">Open Your Track Folder</h2>
+        <p>In Antigravity, choose <strong>File → Open Folder</strong> and open your chosen folder directly:</p>
+
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre class="dyn-cd-path">cd ~/Desktop/christmas-build-jam/tracks/01-gift-genie</pre>
+        </div>
+
+        <span class="paste-label">📝 Or ask Antigravity to open it for you:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre class="dyn-ag-prompt">Open ~/Desktop/christmas-build-jam/tracks/01-gift-genie as my workspace (clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git to Desktop first if needed), then read SPEC.md and give me a 2-sentence summary.</pre>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p>Your workspace is open to the track folder, <code>SPEC.md</code> and <code>app.py</code> appear in the sidebar, and you know what your app will do.</p>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step-section" id="sec-4">
+        <h1 class="step-title">4. Align on the Spec</h1>
+        <p>Measure twice, cut once. Before generating code, anchor Antigravity on <code>@SPEC.md</code> so you both agree on the input, the magic moment, and—just as important—<strong>what the app must never do</strong>.</p>
+
+        <h2>Open Chat &amp; Anchor Context</h2>
+        <p>Press <code>Ctrl+L</code> (Windows/Linux) or <code>Cmd+L</code> (Mac) to open chat, make sure <strong>Gemini 4 Hydrogen</strong> is selected, and paste:</p>
+
+        <span class="paste-label">📝 Paste this:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Read @SPEC.md and ask me 4 short questions before we plan or write any code:
+1. What's the single input a user types in or selects?
+2. What's the magic moment they see on screen when it works?
+3. What guardrails or rules must this app NEVER break? (Keep any rules from SPEC.md!)
+4. What are we explicitly NOT building tonight so we ship on time?
+
+Wait for my answers. Do NOT write any code yet.</pre>
+        </div>
+
+        <div class="alert alert-tip">
+          <div class="alert-title">💡 Tip — Narrow scope = faster live demo</div>
+          <p>Skip user logins, databases, and extra tabs tonight. One clean form → one clear, joyful result is all you need for a standout 2–3 minute demo.</p>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p>You've answered all 4 questions in chat and agreed on guardrails, with zero code written yet.</p>
+        </div>
+      </section>
+
+      <!-- Step 5 -->
+      <section class="step-section" id="sec-5">
+        <h1 class="step-title">5. Plan Your Architecture</h1>
+        <p>Turn your conversation into a concrete 3-file blueprint before writing application code. Using explicit planning docs keeps the AI aligned and makes debugging effortless.</p>
+
+        <ul>
+          <li>📋 <strong>product.md</strong> — target user, core flow, guardrails, and out-of-scope list</li>
+          <li>🎨 <strong>ui.md</strong> — layout, holiday color palette, typography, and empty/loading/result states</li>
+          <li>⚙️ <strong>engineering.md</strong> — Python + FastAPI endpoints, <code>google-genai</code> usage, and a <code>pytest</code> plan</li>
+        </ul>
+
+        <h2>Model &amp; Mode Tip</h2>
+        <p>Keep <strong>Gemini 4 Hydrogen</strong> selected (or switch to <strong>Gemini 4 Neon</strong> / <strong>Orchestrator</strong> if you're on a paid plan). You can also switch Antigravity to <strong>Planning Mode</strong> (or type <code>/plan</code>) if you want an interactive plan preview first.</p>
+
+        <span class="paste-label">📝 Paste this:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Based on our conversation and @SPEC.md, create three concise planning files in this folder:
+
+1. product.md — who it's for, the single user flow, guardrails, and what we are NOT building
+2. ui.md — layout, festive colors, accessible typography, loading state, and error handling
+3. engineering.md — Python + FastAPI backend, plain HTML/CSS/JS frontend, uv dependencies,
+   .env handling (GEMINI_API_KEY), and a pytest test plan with mocked Gemini responses
+
+Save all three files, then give me a short bulleted summary so I can review before we build.</pre>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p><code>product.md</code>, <code>ui.md</code>, and <code>engineering.md</code> exist in your track folder and match the app you want to demo.</p>
+        </div>
+      </section>
+
+      <!-- Step 6 -->
+      <section class="step-section" id="sec-6">
+        <h1 class="step-title">6. Build &amp; Verify with Tests</h1>
+        <p>Now let Antigravity build the app and run a <strong>local verification loop</strong>—so it catches and fixes its own bugs automatically using <code>pytest</code> before you ever open the browser.</p>
+
+        <p>Tip: Keep <strong>Gemini 4 Hydrogen</strong> (with higher thinking effort if available) or <strong>Gemini 4 Neon</strong> / <strong>Orchestrator</strong> selected, and click <strong>Allow</strong> when Antigravity asks to run <code>uv</code> or <code>pytest</code> commands.</p>
+
+        <span class="paste-label">📝 Paste this:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Build the full app following @product.md, @ui.md, and @engineering.md.
+
+Requirements:
+- Backend: Python + FastAPI using uv (do not use pip directly)
+- Frontend: plain HTML/CSS/JS served by FastAPI
+- Config: read GEMINI_API_KEY from .env using python-dotenv (and handle a missing key gracefully)
+- Do NOT leave a long-running dev server running yet
+
+Local verification loop:
+- Write pytest unit and FastAPI TestClient endpoint tests (mocking the Gemini API so tests pass offline)
+- Run `uv run pytest -v` and fix any failures (up to 3 tries)
+- Also run a quick FastAPI TestClient smoke check on the main endpoint and print the response status</pre>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Sanity Check — Expected Output</div>
+          <p>Antigravity reports <code>uv run pytest -v</code> passing (e.g. <code>4 passed in 0.42s</code>) and a <code>200 OK</code> smoke test from FastAPI—with zero live API key required yet.</p>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🚨 Stuck or failing after 3 tries? (Bailout)</div>
+          <p>Don't burn demo time fighting an edge case. Paste: <em>"Stop and explain the root cause in plain English. Simplify @engineering.md to the smallest working path and re-run pytest."</em></p>
+        </div>
+      </section>
+
+      <!-- Step 7 -->
+      <section class="step-section" id="sec-7">
+        <h1 class="step-title">7. Connect Your Gemini Key</h1>
+        <p>Your app logic and tests pass with mocked AI. Now plug in a free Gemini API key so it comes alive with real responses.</p>
+        <p><em>(Using <strong>Secret Santa Matcher</strong>? Your Python draw already works offline—adding a key unlocks the AI gift hints and reveal messages!)</em></p>
+
+        <h2>Get Your Free Key</h2>
+        <ol>
+          <li>Open <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> and sign in with your Google account.</li>
+          <li>Click <strong>"Create API key"</strong> — it starts with <code>AIzaSy...</code> (no credit card needed).</li>
+        </ol>
+
+        <span class="paste-label">📝 Paste this (swap in your real key):</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Create a .env file in this track folder with:
+GEMINI_API_KEY=&lt;PASTE_YOUR_KEY_HERE&gt;
+
+Then verify:
+- .env is listed in .gitignore so it's never committed
+- The app loads GEMINI_API_KEY via load_dotenv() / os.getenv()
+- Print a masked check showing only the first 6 characters + ... (never print the full key)</pre>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🔑 Key &amp; Free-Tier Privacy Rules</div>
+          <p>Never commit <code>.env</code> to GitHub or paste your full key into chat. Also avoid entering real street addresses, phone numbers, or sensitive personal info when testing on the free tier.</p>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p><code>.env</code> is saved, git-ignored, and verified with the masked prefix check.</p>
+        </div>
+      </section>
+
+      <!-- Step 8 -->
+      <section class="step-section" id="sec-8">
+        <h1 class="step-title">8. Launch, Smoke-Test &amp; Demo 🎉</h1>
+        <p>Start the live server, test your track's magic moment in the browser, and get ready to demo!</p>
+
+        <span class="paste-label">📝 Start the server:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Start the FastAPI dev server with uv so I can test the app in my browser.
+Tell me the exact localhost URL (e.g. http://127.0.0.1:8000) when it's ready.</pre>
+        </div>
+
+        <h2>Smoke-Test Your Magic Moment</h2>
+        <p>Open the URL Antigravity gives you and test your <strong class="dyn-track-name">track</strong> with this sample input:</p>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre class="dyn-try-input">My dad, 62, loves fishing and BBQ, hates gift cards, budget $50.</pre>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🚨 If the server won't start or errors</div>
+          <p>Paste: <em>"Here is the error I'm seeing: [paste error]. Fix it, re-run pytest, and restart the server."</em></p>
+        </div>
+
+        <h2>Optional Bonus for Fast Finishers</h2>
+        <ul>
+          <li>Add a one-click <strong>Copy</strong> or <strong>Print PDF</strong> (<code>window.print()</code>) button for cards, grocery lists, or Nice List certificates.</li>
+          <li>Add one-click <strong>"Try Example"</strong> pill buttons so your live demo takes one click instead of typing on stage.</li>
+          <li>Lock in a short project <code>README.md</code> explaining how to run your app with <code>uv</code>.</li>
+        </ul>
+
+        <div class="alert alert-tip alert-checkpoint">
+          <div class="alert-title">🎤 Ready for Demos!</div>
+          <p>Remember: demos are <strong>2–3 minutes, live working flow only, no slides</strong>. Keep your browser tab open on your best example input and show the magic moment live!</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<footer class="footer-nav">
+  <button class="nav-btn" id="prev-btn" disabled>
+    <svg width="18" height="18" style="vertical-align: middle;"><use href="#icon-chevron-left"/></svg>
+    Back
+  </button>
+  <button class="nav-btn primary" id="next-btn">
+    Next
+    <svg width="18" height="18" style="vertical-align: middle;"><use href="#icon-chevron"/></svg>
+  </button>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // -----------------------------------------------------------------------
+    const trackData = {
+      1: {
+        name: "Gift Genie",
+        emoji: "🎁",
+        folder: "tracks/01-gift-genie",
+        desc: "Describe who you're shopping for + budget → 3 gift ideas, local San Antonio stores, and personal card messages.",
+        color: "var(--accent)",
+        agPrompt: "Open ~/Desktop/christmas-build-jam/tracks/01-gift-genie as my workspace (clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git to Desktop first if needed), then read SPEC.md and give me a 2-sentence summary.",
+        cdPath: "cd ~/Desktop/christmas-build-jam/tracks/01-gift-genie",
+        input: "My dad, 62, loves fishing and BBQ, hates gift cards, budget $50."
+      },
+      2: {
+        name: "Tamale Table",
+        emoji: "🫔",
+        folder: "tracks/02-tamale-table",
+        desc: "List kitchen ingredients, guest count & allergies → scaled holiday recipe, store-sorted grocery list, and backwards cooking timeline.",
+        color: "var(--accent-2)",
+        agPrompt: "Open ~/Desktop/christmas-build-jam/tracks/02-tamale-table as my workspace (clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git to Desktop first if needed), then read SPEC.md and give me a 2-sentence summary.",
+        cdPath: "cd ~/Desktop/christmas-build-jam/tracks/02-tamale-table",
+        input: "I have pork, masa, and dried chiles. Feeding 14, 2 vegetarians, dinner at 6pm."
+      },
+      3: {
+        name: "Santa's Inbox",
+        emoji: "🎅",
+        folder: "tracks/03-santas-inbox",
+        desc: "Paste a kid's letter to Santa → warm, kid-safe reply referencing their exact details plus a printable Nice List certificate.",
+        color: "var(--gold)",
+        agPrompt: "Open ~/Desktop/christmas-build-jam/tracks/03-santas-inbox as my workspace (clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git to Desktop first if needed), then read SPEC.md and give me a 2-sentence summary.",
+        cdPath: "cd ~/Desktop/christmas-build-jam/tracks/03-santas-inbox",
+        input: "Dear Santa, I'm 7, I want a bike, I helped my little sister learn to read, my dog is Biscuit."
+      },
+      4: {
+        name: "Secret Santa Matcher",
+        emoji: "🎄",
+        folder: "tracks/04-secret-santa-matcher",
+        desc: "Enter names, budget & exclusions → fair Python-run draw with Gemini-written gift hints and reveal messages (no spoilers).",
+        color: "var(--accent-2)",
+        agPrompt: "Open ~/Desktop/christmas-build-jam/tracks/04-secret-santa-matcher as my workspace (clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git to Desktop first if needed), then read SPEC.md and give me a 2-sentence summary.",
+        cdPath: "cd ~/Desktop/christmas-build-jam/tracks/04-secret-santa-matcher",
+        input: "6 people, $25 budget, no spouses, Alex loves coffee, Priya loves plants."
+      },
+      99: {
+        name: "Your Idea",
+        emoji: "🌟",
+        folder: "my-project",
+        desc: "Got a holiday problem that doesn't fit a track? Build the fix — one problem, one user, one demoable path.",
+        color: "var(--cream-dim)",
+        agPrompt: "Create a new folder called my-holiday-app on my Desktop and open it as my workspace. Confirm when it's ready.",
+        cdPath: "mkdir -p ~/Desktop/my-holiday-app && cd ~/Desktop/my-holiday-app",
+        input: "Test with the single example input from your SPEC.md and verify the magic moment live."
+      }
+    };
+    // -----------------------------------------------------------------------
+
+    const steps = [
+      { id: 1, duration: 5,  el: document.getElementById('sec-1') },
+      { id: 2, duration: 10, el: document.getElementById('sec-2') },
+      { id: 3, duration: 5,  el: document.getElementById('sec-3') },
+      { id: 4, duration: 10, el: document.getElementById('sec-4') },
+      { id: 5, duration: 10, el: document.getElementById('sec-5') },
+      { id: 6, duration: 15, el: document.getElementById('sec-6') },
+      { id: 7, duration: 5,  el: document.getElementById('sec-7') },
+      { id: 8, duration: 15, el: document.getElementById('sec-8') }
+    ];
+
+    const totalSteps = steps.length;
+    let currentStep = 1;
+
+    const sidebar = document.getElementById('sidebar-panel');
+    const menuBtn = document.getElementById('menu-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const timeBadge = document.getElementById('time-badge');
+    const progressIndicator = document.getElementById('progress-indicator');
+    const stepItems = document.querySelectorAll('.step-item');
+    const contentContainer = document.querySelector('.content-container');
+
+    function updateUI(stepIndex) {
+      if (stepIndex < 1 || stepIndex > totalSteps) return;
+      currentStep = stepIndex;
+
+      steps.forEach(s => {
+        s.el.classList.toggle('active', s.id === currentStep);
+      });
+
+      stepItems.forEach((item, idx) => {
+        const n = idx + 1;
+        item.classList.toggle('active', n === currentStep);
+        item.classList.toggle('completed', n < currentStep);
+      });
+
+      let remaining = 0;
+      for (let i = currentStep - 1; i < totalSteps; i++) remaining += steps[i].duration;
+      timeBadge.textContent = `${remaining} min left`;
+
+      progressIndicator.style.width = `${((currentStep - 1) / (totalSteps - 1)) * 100}%`;
+      prevBtn.disabled = currentStep === 1;
+      nextBtn.innerHTML = currentStep === totalSteps
+        ? `Done <svg width="18" height="18" style="vertical-align:middle;"><use href="#icon-chevron"/></svg>`
+        : `Next <svg width="18" height="18" style="vertical-align:middle;"><use href="#icon-chevron"/></svg>`;
+
+      contentContainer.scrollTop = 0;
+      window.location.hash = `step-${currentStep}`;
+      sidebar.classList.remove('open');
+    }
+
+    function checkHash() {
+      const match = window.location.hash.match(/^#step-(\d+)$/);
+      updateUI(match ? Math.min(Math.max(parseInt(match[1], 10), 1), totalSteps) : 1);
+    }
+
+    window.addEventListener('hashchange', checkHash);
+    stepItems.forEach(item => {
+      item.addEventListener('click', () => updateUI(parseInt(item.getAttribute('data-step'), 10)));
+    });
+    prevBtn.addEventListener('click', () => { if (currentStep > 1) updateUI(currentStep - 1); });
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < totalSteps) updateUI(currentStep + 1);
+      else window.location.href = 'index.html';
+    });
+    menuBtn.addEventListener('click', e => { e.stopPropagation(); sidebar.classList.toggle('open'); });
+    document.addEventListener('click', e => {
+      if (!sidebar.contains(e.target) && e.target !== menuBtn) sidebar.classList.remove('open');
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(btn.nextElementSibling.textContent).then(() => {
+          btn.textContent = 'Copied!';
+          btn.style.background = 'var(--green)';
+          btn.style.color = '#000';
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.style.background = 'rgba(244,236,220,0.05)';
+            btn.style.color = 'var(--cream-dim)';
+          }, 2000);
+        });
+      });
+    });
+
+    // Render track cards from trackData
+    const grid = document.getElementById('track-grid');
+    const trackIds = Object.keys(trackData).map(Number);
+    if (grid && trackIds.length > 0) {
+      trackIds.forEach(id => {
+        const t = trackData[id];
+        const card = document.createElement('div');
+        card.className = 'track-select-card';
+        card.setAttribute('data-track-id', id);
+        card.style.setProperty('--c', t.color);
+        card.innerHTML = `
+          <div class="tsc-header">
+            <span class="tsc-emoji">${t.emoji}</span>
+            <h3 class="tsc-title">${t.name}</h3>
+          </div>
+          <p class="tsc-desc">${t.desc}</p>
+          <button class="tsc-btn">Select Track</button>`;
+        card.addEventListener('click', () => selectTrack(id));
+        grid.appendChild(card);
+      });
+    } else if (grid) {
+      grid.style.display = 'none';
+      document.getElementById('active-track-tip').style.display = 'none';
+      document.getElementById('get-your-track').style.display = 'none';
+    }
+
+    function updateTrackContent(id) {
+      const t = trackData[id];
+      if (!t) return;
+      document.querySelectorAll('.dyn-track-name').forEach(el => el.textContent = t.name);
+      document.querySelectorAll('.dyn-ag-prompt').forEach(el => el.textContent = t.agPrompt);
+      document.querySelectorAll('.dyn-cd-path').forEach(el => el.textContent = t.cdPath);
+      document.querySelectorAll('.dyn-try-input').forEach(el => el.textContent = t.input || 'Enter your test input and verify the magic moment.');
+    }
+
+    function selectTrack(id) {
+      localStorage.setItem('selectedTrack', id);
+      document.querySelectorAll('.track-select-card').forEach(card => {
+        const isSelected = parseInt(card.getAttribute('data-track-id'), 10) === id;
+        card.classList.toggle('selected', isSelected);
+        const btn = card.querySelector('.tsc-btn');
+        if (btn) btn.textContent = isSelected ? 'Selected' : 'Select Track';
+      });
+      updateTrackContent(id);
+      const isCustom = id === Math.max(...trackIds);
+      document.getElementById('custom-spec-builder').style.display = isCustom ? 'block' : 'none';
+    }
+
+    const savedTrack = parseInt(localStorage.getItem('selectedTrack'), 10);
+    if (trackIds.includes(savedTrack)) selectTrack(savedTrack);
+    else if (trackIds.length > 0) selectTrack(trackIds[0]);
+
+    // Spec builder for "Your Idea" track
+    const specBtn = document.getElementById('spec-generate-btn');
+    if (specBtn) {
+      specBtn.addEventListener('click', () => {
+        const who = document.getElementById('spec-who').value.trim();
+        const input = document.getElementById('spec-input-field').value.trim();
+        const moment = document.getElementById('spec-moment').value.trim();
+        if (!who || !input || !moment) { alert('Please fill in all three fields first.'); return; }
+        const prompt = `I'm building a custom app at Christmas Build Jam. Here's my spec:\n\n- Who it's for: ${who}\n- What they type in or upload: ${input}\n- The magic moment when it works: ${moment}\n\nCreate a SPEC.md file from this spec. Then ask me 3 short clarifying questions before we write any code.`;
+        document.getElementById('custom-prompt-text').textContent = prompt;
+        document.getElementById('custom-prompt-output').style.display = 'block';
+      });
+    }
+
+    checkHash();
+  });
+</script>
+</body>
+</html>
