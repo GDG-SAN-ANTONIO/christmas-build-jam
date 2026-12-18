@@ -74,7 +74,20 @@
     border-radius: 50%; background: radial-gradient(circle, rgba(0,154,68,.1), transparent 60%);
     pointer-events: none;
   }
-  .hero-inner { max-width: 900px; position: relative; z-index: 1; }
+  .hero-inner { max-width: 720px; position: relative; z-index: 1; }
+  .hero-layout {
+    max-width: 1100px; margin: 0 auto; width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 48px;
+    position: relative; z-index: 1;
+  }
+  .hero-tree {
+    flex-shrink: 0; width: clamp(200px, 24vw, 300px); height: auto;
+    filter: drop-shadow(0 16px 40px rgba(0, 154, 68, 0.22));
+  }
+  @media (max-width: 820px) {
+    .hero-layout { flex-direction: column; align-items: flex-start; gap: 32px; }
+    .hero-tree { width: 160px; align-self: center; }
+  }
   .hero-eyebrow {
     font-family: "Space Mono", monospace; font-size: 0.85rem;
     letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold);
@@ -200,21 +213,45 @@
 
 <!-- Hero -->
 <div class="hero">
-  <div class="hero-inner">
-    <p class="hero-eyebrow">GDG San Antonio · Holiday Edition</p>
-    <h1 class="hero-title">Christmas Build Jam<br><span>Ship one last thing before Christmas.</span></h1>
-    <p class="hero-desc">
-      Choose a holiday track, open the starter kit, and ship a real AI prototype powered by Antigravity &amp; Gemini — beginners welcome, no prior AI experience required.
-    </p>
-    <div class="hero-meta">
-      <span>📅 Friday, December 18 · 5:15–8:00 PM</span>
-      <span>📍 Geekdom, 3rd Floor · San Antonio, TX</span>
-      <span>⏱ Live 2–3 min demos</span>
+  <div class="hero-layout">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">GDG San Antonio · Holiday Edition</p>
+      <h1 class="hero-title">Christmas Build Jam<br><span>Ship one last thing before Christmas.</span></h1>
+      <p class="hero-desc">
+        Choose a holiday track, open the starter kit, and ship a real AI prototype powered by Antigravity &amp; Gemini — beginners welcome, no prior AI experience required.
+      </p>
+      <div class="hero-meta">
+        <span>📅 Friday, December 18 · 5:15–8:00 PM</span>
+        <span>📍 Geekdom, 3rd Floor · San Antonio, TX</span>
+        <span>⏱ Live 2–3 min demos</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="codelab.html">Start the Codelab →</a>
+        <a class="btn btn-secondary" href="https://github.com/GDG-SAN-ANTONIO/christmas-build-jam" target="_blank">GitHub Kit</a>
+      </div>
     </div>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="codelab.html">Start the Codelab →</a>
-      <a class="btn btn-secondary" href="https://github.com/GDG-SAN-ANTONIO/christmas-build-jam" target="_blank">GitHub Kit</a>
-    </div>
+
+    <svg class="hero-tree" viewBox="0 0 240 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Star -->
+      <path d="M120 12 L126 30 L145 30 L130 41 L135 59 L120 48 L105 59 L110 41 L95 30 L114 30 Z" fill="#E8A33D"/>
+      <!-- Tree tiers -->
+      <polygon points="120,46 68,116 172,116" fill="#009A44"/>
+      <polygon points="120,86 52,168 188,168" fill="#00853A"/>
+      <polygon points="120,130 36,222 204,222" fill="#007231"/>
+      <!-- Trunk -->
+      <rect x="102" y="222" width="36" height="40" rx="6" fill="#5A3A22"/>
+      <!-- Ornaments -->
+      <circle cx="120" cy="84" r="6.5" fill="#CE1126"/>
+      <circle cx="96" cy="104" r="5.5" fill="#E8A33D"/>
+      <circle cx="144" cy="104" r="5.5" fill="#F4ECDC"/>
+      <circle cx="88" cy="146" r="7" fill="#CE1126"/>
+      <circle cx="124" cy="134" r="6" fill="#E8A33D"/>
+      <circle cx="154" cy="150" r="6.5" fill="#CE1126"/>
+      <circle cx="72" cy="202" r="7.5" fill="#E8A33D"/>
+      <circle cx="110" cy="190" r="7" fill="#F4ECDC"/>
+      <circle cx="142" cy="204" r="7.5" fill="#CE1126"/>
+      <circle cx="170" cy="196" r="6.5" fill="#E8A33D"/>
+    </svg>
   </div>
 </div>
 
