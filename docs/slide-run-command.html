@@ -53,6 +53,16 @@
   .token-grid .cheat-card h2{font-size:1.3vw;margin-bottom:.5vw}
   .token-grid .cheat-card li{font-size:1.02vw;line-height:1.38}
   .token-grid .cheat-card.span2{grid-column:span 2}
+  .recruit-layout{display:grid;grid-template-columns:1.85fr .95fr;gap:1.8vw;align-items:stretch;position:relative;z-index:2}
+  .recruit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2vw}
+  .recruit-grid .cheat-card{padding:1.25vw 1.45vw;display:flex;flex-direction:column;justify-content:center}
+  .recruit-grid .cheat-card h2{font-size:1.45vw;margin-bottom:.45vw}
+  .recruit-grid .cheat-card p{font-size:1.05vw;line-height:1.42;color:var(--dim)}
+  .recruit-cta{background:var(--ink2);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:1.6vw 1.5vw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vw}
+  .recruit-cta img{width:10.5vw;height:10.5vw;min-width:96px;min-height:96px;border-radius:10px;background:#fff;padding:6px}
+  .recruit-cta .cta-url{font-family:"Space Mono",monospace;font-size:.9vw;color:var(--dim);word-break:break-all}
+  .join-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5vw;width:100%;padding:.95vw 1.4vw;border-radius:10px;background:var(--clay);color:#fff;font-family:"Space Mono",monospace;font-size:1.15vw;font-weight:700;text-decoration:none;border:1px solid transparent;transition:.2s}
+  .join-btn:hover{background:var(--cream);color:var(--ink)}
   .foot a{color:var(--gold);text-decoration:none}
   .foot a:hover{text-decoration:underline}
   .slide-controls{position:fixed;bottom:16px;right:20px;z-index:20;display:flex;align-items:center;gap:8px;font-family:"Space Mono",monospace;font-size:12px;color:var(--dim)}
@@ -153,6 +163,44 @@
     </div>
   </div>
 
+  <div class="slide glow" data-slide="next">
+    <p class="eyebrow">GDG San Antonio · 2027 Team</p>
+    <h1 style="font-size:4vw;margin-bottom:.25em;">Help Us Build <span>What's Next</span></h1>
+    <p style="font-family:'Space Mono',monospace;font-size:1.05vw;color:var(--dim);margin-bottom:1.4vw;position:relative;z-index:2;">We're recruiting volunteers &amp; co-organizers to shape GDG San Antonio in 2027.</p>
+
+    <div class="recruit-layout">
+      <div class="recruit-grid">
+        <div class="cheat-card">
+          <h2>🤝 Volunteer</h2>
+          <p>Help with event check-in, setup, welcoming first-timers, and keeping build nights running smoothly.</p>
+        </div>
+        <div class="cheat-card c2">
+          <h2>🗓️ Co-organize</h2>
+          <p>Help plan 2027 build jams, DevFest, monthly meetups, venue logistics, and chapter direction.</p>
+        </div>
+        <div class="cheat-card c3">
+          <h2>🎤 Speak &amp; Mentor</h2>
+          <p>Lead lightning talks, share demos, or float around the room helping new builders get unstuck.</p>
+        </div>
+        <div class="cheat-card c2">
+          <h2>📣 Community Outreach</h2>
+          <p>Grow local partnerships, share event highlights, and connect San Antonio developers &amp; students.</p>
+        </div>
+      </div>
+
+      <div class="recruit-cta">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https://forms.gle/CN1NFKci9HWUC6nZ6" alt="QR code to join the GDG San Antonio 2027 team" />
+        <span class="cta-url">Scan or click · forms.gle/CN1NFKci9HWUC6nZ6</span>
+        <a class="join-btn" href="https://forms.gle/CN1NFKci9HWUC6nZ6" target="_blank" rel="noopener noreferrer">Join Our Team →</a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><svg class="star"><use href="#nova"/></svg>Build community with GDG San Antonio in 2027</span>
+      <span>gdg-san-antonio.github.io/christmas-build-jam</span>
+    </div>
+  </div>
+
   <div class="slide glow" data-slide="3">
     <p class="eyebrow">GDG San Antonio · Christmas Build Jam</p>
     <h1 style="font-size:3.8vw;margin-bottom:.25em;">⚡ Token <span>Survival Guide</span></h1>
@@ -211,7 +259,7 @@
 
   <div class="slide-controls">
     <button type="button" id="prev-s">←</button>
-    <span id="slide-num">1 / 3</span>
+    <span id="slide-num">1 / 4</span>
     <button type="button" id="next-s">→</button>
   </div>
 
