@@ -33,6 +33,10 @@
   .pre-list .t{font-family:"Space Mono",monospace;font-size:1vw;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
   .pre-list li{list-style:none;font-size:1.45vw;font-weight:500;display:flex;gap:.8vw;align-items:baseline}
   .pre-list li b{color:var(--gold);font-family:"Space Mono",monospace}
+  .qr-box{display:flex;align-items:center;gap:1.2vw;margin-top:.8vw;padding:1vw 1.2vw;background:rgba(244,236,220,.04);border:1px solid var(--line);border-radius:12px}
+  .qr-box img{width:6.8vw;height:6.8vw;min-width:72px;min-height:72px;border-radius:8px;background:#fff;padding:4px}
+  .qr-box .qr-text{font-family:"Space Mono",monospace;font-size:1vw;line-height:1.5;color:var(--dim)}
+  .qr-box .qr-text strong{display:block;color:var(--cream);font-size:1.1vw}
   .foot{position:absolute;bottom:3.2vw;left:6.5%;right:6.5%;display:flex;justify-content:space-between;
     align-items:center;font-family:"Space Mono",monospace;font-size:1vw;color:var(--dim);z-index:2}
   .foot .star{width:1.8vw;height:1.8vw;color:var(--gold);vertical-align:middle;margin-right:.5vw}
@@ -66,6 +70,13 @@
         <li><b>2</b> uv — astral.sh/uv</li>
         <li><b>3</b> Git + GitHub account</li>
         <li><b>4</b> Gemini key — aistudio.google.com/app/apikey</li>
+        <li class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://gdg-san-antonio.github.io/christmas-build-jam/" alt="QR code for Christmas Build Jam site" />
+          <div class="qr-text">
+            <strong>Scan to open site</strong>
+            gdg-san-antonio.github.io/christmas-build-jam
+          </div>
+        </li>
       </ul>
     </div>
 
