@@ -37,13 +37,27 @@
   .qr-box img{width:6.8vw;height:6.8vw;min-width:72px;min-height:72px;border-radius:8px;background:#fff;padding:4px}
   .qr-box .qr-text{font-family:"Space Mono",monospace;font-size:1vw;line-height:1.5;color:var(--dim)}
   .qr-box .qr-text strong{display:block;color:var(--cream);font-size:1.1vw}
+  .slide{display:none}
+  .slide.active{display:flex}
+  .cheat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.8vw;position:relative;z-index:2}
+  .cheat-card{background:var(--ink2);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:1.5vw 1.8vw}
+  .cheat-card.c2{border-left-color:var(--green)}
+  .cheat-card.c3{border-left-color:var(--clay)}
+  .cheat-card h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.65vw;font-weight:800;margin-bottom:.7vw;color:var(--cream)}
+  .cheat-card ul{list-style:none;display:flex;flex-direction:column;gap:.45vw}
+  .cheat-card li{font-size:1.22vw;line-height:1.45;color:var(--dim)}
+  .cheat-card li strong,.cheat-card code{color:var(--cream)}
+  .cheat-card code{font-family:"Space Mono",monospace;font-size:1.05vw;background:rgba(244,236,220,.08);padding:.1em .35em;border-radius:4px}
+  .slide-controls{position:fixed;bottom:16px;right:20px;z-index:20;display:flex;align-items:center;gap:8px;font-family:"Space Mono",monospace;font-size:12px;color:var(--dim)}
+  .slide-controls button{background:rgba(20,20,20,.85);border:1px solid var(--line);color:var(--cream);padding:6px 12px;border-radius:6px;cursor:pointer;font-family:"Space Mono",monospace;font-size:12px}
+  .slide-controls button:hover{border-color:var(--cream)}
   .foot{position:absolute;bottom:3.2vw;left:6.5%;right:6.5%;display:flex;justify-content:space-between;
     align-items:center;font-family:"Space Mono",monospace;font-size:1vw;color:var(--dim);z-index:2}
   .foot .star{width:1.8vw;height:1.8vw;color:var(--gold);vertical-align:middle;margin-right:.5vw}
 </style>
 </head>
 <body>
-  <div class="slide glow">
+  <div class="slide glow active" data-slide="1">
     <svg width="0" height="0" style="position:absolute"><symbol id="nova" viewBox="0 0 100 100"><path fill="currentColor" d="M50 12 L56 44 L88 50 L56 56 L50 88 L44 56 L12 50 L44 44 Z"/></symbol></svg>
 
     <p class="eyebrow">GDG San Antonio · Christmas Build Jam</p>
@@ -85,5 +99,77 @@
       <span>gdg-san-antonio.github.io/christmas-build-jam</span>
     </div>
   </div>
+
+  <div class="slide glow" data-slide="2">
+    <p class="eyebrow">GDG San Antonio · Christmas Build Jam</p>
+    <h1 style="font-size:4.2vw;margin-bottom:.35em;">Beginner's <span>Build Jam</span> Cheat Sheet</h1>
+    <p style="font-family:'Space Mono',monospace;font-size:1.15vw;color:var(--dim);margin-bottom:1.6vw;position:relative;z-index:2;">No Git required. No terminal panic. Just build.</p>
+
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <h2>📂 01 — Get Started</h2>
+        <ul>
+          <li>• GitHub → Code → <strong>Download ZIP</strong>.</li>
+          <li>• Extract the folder to your Desktop.</li>
+          <li>• Open your project folder in Antigravity.</li>
+          <li>• Start with <code>SPEC.md</code>.</li>
+        </ul>
+      </div>
+      <div class="cheat-card c2">
+        <h2>💾 02 — Save Your Progress</h2>
+        <ul>
+          <li>• When a feature works, copy your project folder.</li>
+          <li>• Name backups <code>my-app-v1</code>, <code>my-app-v2</code>, etc.</li>
+          <li>• If something breaks, reopen your last working backup.</li>
+        </ul>
+      </div>
+      <div class="cheat-card c3">
+        <h2>⚡ 03 — Build Smart</h2>
+        <ul>
+          <li>• Start a <strong>new chat</strong> for each feature.</li>
+          <li>• Stop the AI after <strong>two unsuccessful fixes</strong>.</li>
+          <li>• Share specific errors or screenshots.</li>
+          <li>• Build one feature at a time.</li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <h2>🆘 Need Help?</h2>
+        <ul>
+          <li>• <strong>Quota exceeded?</strong> Wait for your quota to reset.</li>
+          <li>• <strong>Installation issues?</strong> Try Google AI Studio in your browser.</li>
+          <li>• <strong>Feeling stuck?</strong> Raise your hand. We're here to help!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><svg class="star"><use href="#nova"/></svg>Demos: 2–3 min · Live working flow only · No slides</span>
+      <span>gdg-san-antonio.github.io/christmas-build-jam</span>
+    </div>
+  </div>
+
+  <div class="slide-controls">
+    <button type="button" id="prev-s">←</button>
+    <span id="slide-num">1 / 2</span>
+    <button type="button" id="next-s">→</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const numEl = document.getElementById('slide-num');
+    let idx = 0;
+    function show(n) {
+      slides[idx].classList.remove('active');
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add('active');
+      numEl.textContent = `${idx + 1} / ${slides.length}`;
+    }
+    document.getElementById('prev-s').addEventListener('click', () => show(idx - 1));
+    document.getElementById('next-s').addEventListener('click', () => show(idx + 1));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+      if (e.key === 'ArrowLeft') show(idx - 1);
+    });
+  </script>
 </body>
 </html>
