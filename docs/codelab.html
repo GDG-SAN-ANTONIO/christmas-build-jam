@@ -255,6 +255,7 @@
     <h1 class="header-title display">Christmas Build Jam · Codelab</h1>
   </div>
   <div class="header-right">
+    <a href="aistudio.html" style="font-family:'Space Mono',monospace;font-size:.8rem;border:1px solid var(--green);padding:6px 14px;border-radius:20px;color:#5ce08e;transition:.2s;text-decoration:none;" onmouseover="this.style.background='var(--green)';this.style.color='var(--ink)'" onmouseout="this.style.background='';this.style.color='#5ce08e'">AI Studio (No Install)</a>
     <a href="resources.html" style="font-family:'Space Mono',monospace;font-size:.8rem;border:1px solid var(--line);padding:6px 14px;border-radius:20px;color:var(--cream-dim);transition:.2s;text-decoration:none;" onmouseover="this.style.background='var(--cream)';this.style.color='var(--ink)';this.style.borderColor='var(--cream)'" onmouseout="this.style.background='';this.style.color='var(--cream-dim)';this.style.borderColor='var(--line)'">Resources</a>
     <span class="time-remaining" id="time-badge">75 min left</span>
   </div>
@@ -339,14 +340,24 @@
       <!-- Step 1 -->
       <section class="step-section active" id="sec-1">
         <h1 class="step-title">1. Set Up Antigravity</h1>
-        <p>Welcome to <strong>Christmas Build Jam: Holiday Edition</strong>! In the next 75 minutes, you'll go from a starter prompt to a live, browser-based holiday AI app using <strong>Google Antigravity</strong> and the <strong>Gemini API</strong>.</p>
+        <p>Welcome to <strong>Christmas Build Jam: Holiday Edition</strong>! If you already have <strong>Google Antigravity</strong> installed (or want to build locally in Python + FastAPI), follow these 8 steps.</p>
+
+        <div class="alert alert-tip">
+          <div class="alert-title">✨ Want zero installs? Use Google AI Studio in your browser!</div>
+          <p>Didn't pre-install Antigravity or on a locked-down work laptop? Jump straight into the <a href="aistudio.html">5-step Google AI Studio Browser Codelab →</a>—no downloads required.</p>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">📧 Use a Personal @gmail.com Account</div>
+          <p>Sign into both Antigravity and Google AI Studio with the same <strong>personal Gmail account</strong> (work/school Google Workspace accounts often block access).</p>
+        </div>
 
         <h2>What You'll Build</h2>
         <p>A real Python + FastAPI web app with a clean browser UI, backed by Gemini and automated tests. Instead of coding everything by hand, you'll follow an <strong>agent-first workflow</strong>: <em>Align on Spec → Plan Blueprint → Build &amp; Verify → Live Demo</em>.</p>
 
         <h2>Prerequisites</h2>
         <ul>
-          <li>A laptop (macOS, Windows, or Linux) with a Google account</li>
+          <li>A laptop (macOS, Windows, or Linux) with admin rights to install tools + a <strong>personal @gmail.com</strong> account</li>
           <li>No prior AI or Python experience required — each step has a clear checkpoint</li>
         </ul>
 

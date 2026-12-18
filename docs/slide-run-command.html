@@ -68,33 +68,31 @@
     <svg width="0" height="0" style="position:absolute"><symbol id="nova" viewBox="0 0 100 100"><path fill="currentColor" d="M50 12 L56 44 L88 50 L56 56 L50 88 L44 56 L12 50 L44 44 Z"/></symbol></svg>
 
     <p class="eyebrow">GDG San Antonio · Christmas Build Jam</p>
-    <h1>Run a kit in <span>90 seconds.</span></h1>
+    <h1>Start building in <span>60 seconds.</span></h1>
 
     <div class="row">
       <div class="term">
         <div class="bar"><i style="background:#CE1126"></i><i style="background:#E8A33D"></i><i style="background:#009A44"></i></div>
-<pre><span class="c"># grab the kit</span>
+<pre><span class="c"># OPTION A (Recommended · Zero Install)</span>
+<span class="p">1.</span> Open aistudio.google.com (personal @gmail.com)
+<span class="p">2.</span> Click Build -&gt; Web App
+<span class="p">3.</span> Copy a track prompt from our site &amp; hit Enter
+
+<span class="c"># OPTION B (Have Antigravity / Local Python?)</span>
 <span class="p">$</span> git clone https://github.com/GDG-SAN-ANTONIO/christmas-build-jam.git
-<span class="c"># go into your track folder</span>
 <span class="p">$</span> cd christmas-build-jam/tracks/01-gift-genie
-
-<span class="c"># add your free Gemini key</span>
-<span class="p">$</span> cp .env.example .env
-
-<span class="c"># go</span>
-<span class="p">$</span> uv run app.py</pre>
+<span class="p">$</span> cp .env.example .env &amp;&amp; uv run app.py</pre>
       </div>
 
       <ul class="pre-list">
-        <li class="t">Need installed first</li>
-        <li><b>1</b> Antigravity — antigravity.google</li>
-        <li><b>2</b> uv — astral.sh/uv</li>
-        <li><b>3</b> Git + GitHub account</li>
-        <li><b>4</b> Gemini key — aistudio.google.com/app/apikey</li>
+        <li class="t">Before you start</li>
+        <li><b>1</b> Use a personal <strong>@gmail.com</strong> (not work/school)</li>
+        <li><b>2</b> <strong>AI Studio:</strong> zero installs, works in any browser</li>
+        <li><b>3</b> <strong>Antigravity:</strong> use Local Codelab if installed</li>
         <li class="qr-box">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://gdg-san-antonio.github.io/christmas-build-jam/" alt="QR code for Christmas Build Jam site" />
           <div class="qr-text">
-            <strong>Scan to open site</strong>
+            <strong>Scan to open site &amp; codelabs</strong>
             gdg-san-antonio.github.io/christmas-build-jam
           </div>
         </li>

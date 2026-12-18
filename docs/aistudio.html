@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Christmas Build Jam · Google AI Studio Codelab</title>
+<meta name="description" content="Zero-install browser codelab: build and demo a holiday AI web app in Google AI Studio." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --ink-2: #141414;
+    --cream: #F4ECDC;
+    --cream-dim: #cdc2ad;
+    --accent: #CE1126;
+    --accent-2: #009A44;
+    --gold: #CE1126;
+    --amber: #E8A33D;
+    --green: #009A44;
+    --line: rgba(244,236,220,.14);
+    --sidebar-w: 310px;
+    --header-h: 70px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: "Public Sans", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a { color: var(--amber); text-decoration: none; border-bottom: 1px dashed rgba(232,163,61,0.45); transition: 0.2s; }
+  a:hover { color: var(--cream); border-bottom-color: var(--cream); }
+
+  .mono { font-family: "Space Mono", monospace; }
+  .display { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; }
+
+  .header {
+    height: var(--header-h);
+    background: rgba(20, 20, 20, 0.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 10;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .back-home {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Space Mono", monospace; font-size: 0.85rem; color: var(--cream-dim);
+    border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px; transition: 0.2s;
+  }
+  .back-home:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+  .header-title { font-size: 1.15rem; letter-spacing: -0.01em; }
+  .header-right {
+    display: flex; align-items: center; gap: 12px;
+    font-family: "Space Mono", monospace; font-size: 0.82rem; color: var(--cream-dim);
+  }
+  .pill-link {
+    font-family: "Space Mono", monospace; font-size: 0.78rem;
+    border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px;
+    color: var(--cream-dim); transition: 0.2s; text-decoration: none;
+  }
+  .pill-link:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+  .time-remaining {
+    background: rgba(0, 154, 68, 0.14); color: #5ce08e;
+    padding: 4px 10px; border-radius: 6px; font-weight: 700;
+  }
+
+  .progress-container { position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--line); }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--amber)); transition: width 0.3s ease; }
+
+  .app-body { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+  .sidebar {
+    width: var(--sidebar-w); background: var(--ink-2);
+    border-right: 1px solid var(--line); display: flex; flex-direction: column;
+    overflow-y: auto; flex-shrink: 0; transition: transform 0.3s ease;
+  }
+  .sidebar-badge {
+    margin: 16px 20px 4px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(0, 154, 68, 0.1); border: 1px solid rgba(0, 154, 68, 0.35);
+    font-family: "Space Mono", monospace; font-size: 0.72rem; color: #7ae5a0;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .steps-list { list-style: none; padding: 12px 0; }
+  .step-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 24px;
+    cursor: pointer; transition: background 0.2s, border-left 0.2s; border-left: 3px solid transparent;
+  }
+  .step-item:hover { background: rgba(244, 236, 220, 0.03); }
+  .step-item.active { background: rgba(0, 154, 68, 0.08); border-left-color: var(--green); }
+  .step-item.completed .step-num { background: var(--green); color: var(--ink); border-color: var(--green); }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Space Mono", monospace; font-size: 0.75rem; flex-shrink: 0; transition: 0.2s; background: var(--ink);
+  }
+  .step-info { display: flex; flex-direction: column; gap: 2px; }
+  .step-label { font-size: 0.92rem; font-weight: 500; color: var(--cream-dim); transition: color 0.2s; }
+  .step-item.active .step-label { color: var(--cream); font-weight: 700; }
+  .step-time { font-family: "Space Mono", monospace; font-size: 0.72rem; color: rgba(244, 236, 220, 0.45); }
+  .step-checkbox {
+    margin-left: auto; width: 16px; height: 16px; border-radius: 4px;
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; color: transparent; transition: 0.2s;
+  }
+  .step-item.completed .step-checkbox { background: var(--green); border-color: var(--green); color: var(--ink); }
+
+  .content-container {
+    flex: 1; overflow-y: auto; padding: 48px 24px;
+    display: flex; justify-content: center; background: var(--ink); position: relative;
+  }
+  .content-wrap { max-width: 780px; width: 100%; display: flex; flex-direction: column; padding-bottom: 40px; }
+  .step-section { display: none; animation: fadeIn 0.35s ease forwards; }
+  .step-section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1.step-title { font-family: "Bricolage Grotesque", sans-serif; font-size: 2.3rem; line-height: 1.1; margin-bottom: 24px; letter-spacing: -0.02em; }
+  p { font-size: 1.05rem; color: var(--cream-dim); margin-bottom: 20px; line-height: 1.7; }
+  h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.55rem; margin: 32px 0 14px; letter-spacing: -0.01em; }
+  h3 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.2rem; margin: 22px 0 10px; }
+  ul, ol { margin-bottom: 20px; padding-left: 24px; color: var(--cream-dim); }
+  li { margin-bottom: 8px; line-height: 1.6; }
+  strong { color: var(--cream); }
+  code { font-family: "Space Mono", monospace; font-size: 0.88em; background: rgba(244,236,220,0.08); padding: 2px 6px; border-radius: 4px; color: var(--cream); }
+
+  .alert {
+    padding: 20px; border-radius: 12px; margin: 24px 0;
+    border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+  }
+  .alert p:last-child { margin-bottom: 0; }
+  .alert-title {
+    font-family: "Space Mono", monospace; font-size: 0.84rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px;
+  }
+  .alert-tip { background: rgba(0, 154, 68, 0.07); border-left: 4px solid var(--green); border-color: var(--green) var(--line) var(--line) var(--green); }
+  .alert-tip .alert-title { color: #5ce08e; }
+  .alert-warning { background: rgba(206, 17, 38, 0.08); border-left: 4px solid var(--accent); border-color: var(--accent) var(--line) var(--line) var(--accent); }
+  .alert-warning .alert-title { color: #ff6b7a; }
+  .alert-checkpoint { background: rgba(244, 236, 220, 0.03); border-left: 4px solid var(--cream-dim); border-color: var(--cream-dim) var(--line) var(--line) var(--cream-dim); }
+  .alert-checkpoint .alert-title { color: var(--cream); }
+
+  .code-container { position: relative; margin: 18px 0 24px; }
+  pre {
+    background: #090704; border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; padding-right: 84px; overflow-x: auto; font-family: "Space Mono", monospace;
+    font-size: 0.88rem; line-height: 1.65; color: var(--cream); white-space: pre-wrap; word-break: break-word;
+  }
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px; background: rgba(244, 236, 220, 0.08);
+    border: 1px solid var(--line); color: var(--cream-dim); padding: 6px 12px;
+    border-radius: 6px; font-family: "Space Mono", monospace; font-size: 0.72rem; cursor: pointer; transition: 0.2s;
+  }
+  .copy-btn:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+
+  .paste-label {
+    font-family: "Space Mono", monospace; font-size: 0.78rem; font-weight: 700;
+    color: #5ce08e; text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 6px; display: block;
+  }
+
+  .track-select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+  .track-select-card {
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+    cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column; gap: 10px; position: relative; border-left: 4px solid var(--c);
+  }
+  .track-select-card:hover { transform: translateY(-2px); border-color: var(--c); }
+  .track-select-card.selected { border-color: var(--c); background: rgba(244,236,220,0.03); box-shadow: 0 0 15px rgba(244,236,220,0.05); }
+  .tsc-header { display: flex; align-items: center; gap: 8px; }
+  .tsc-emoji { font-size: 1.5rem; }
+  .tsc-title { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.15rem; font-weight: 800; }
+  .tsc-desc { font-size: 0.82rem; color: var(--cream-dim); line-height: 1.45; margin-bottom: 8px; }
+  .tsc-btn {
+    margin-top: auto; font-family: "Space Mono", monospace; font-size: 0.72rem; font-weight: 700;
+    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: transparent; color: var(--cream-dim); cursor: pointer; transition: 0.2s; text-align: center;
+  }
+  .track-select-card:hover .tsc-btn { border-color: var(--c); color: var(--cream); }
+  .track-select-card.selected .tsc-btn { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+
+  .spec-field { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .spec-input {
+    background: #090704; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
+    font-family: "Public Sans", sans-serif; font-size: 0.95rem; color: var(--cream); width: 100%; transition: border-color 0.2s;
+  }
+  .spec-input:focus { outline: none; border-color: var(--cream-dim); }
+  .spec-input::placeholder { color: rgba(244,236,220,0.3); }
+  .spec-generate-btn {
+    font-family: "Space Mono", monospace; font-size: 0.85rem; font-weight: 700;
+    padding: 12px 24px; border-radius: 8px; border: none; background: var(--green);
+    color: var(--ink); cursor: pointer; transition: 0.2s; margin-top: 8px;
+  }
+  .spec-generate-btn:hover { background: var(--cream); }
+
+  .footer-nav {
+    height: 72px; background: var(--ink-2); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0; z-index: 10;
+  }
+  .nav-btn {
+    font-family: "Space Mono", monospace; font-weight: 700; font-size: 0.85rem;
+    padding: 10px 22px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: transparent; color: var(--cream);
+  }
+  .nav-btn:hover { border-color: var(--cream); background: rgba(244, 236, 220, 0.05); }
+  .nav-btn.primary { background: var(--green); border-color: var(--green); color: #0A0A0A; }
+  .nav-btn.primary:hover { transform: translateY(-1px); background: var(--cream); border-color: var(--cream); color: var(--ink); }
+  .nav-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+  .menu-toggle {
+    display: none; background: transparent; border: 1px solid var(--line); color: var(--cream);
+    width: 40px; height: 40px; border-radius: 8px; cursor: pointer; align-items: center; justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { position: absolute; top: 0; left: 0; bottom: 0; z-index: 5; transform: translateX(-100%); width: 290px; }
+    .sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+    .menu-toggle { display: flex; }
+    .header-title { font-size: 0.98rem; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill-link.hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-chevron" viewBox="0 0 24 24"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+  <symbol id="icon-arrow-back" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+</svg>
+
+<header class="header">
+  <div class="header-left">
+    <button class="menu-toggle" id="menu-btn" aria-label="Toggle Navigation">
+      <svg width="24" height="24"><use href="#icon-menu"/></svg>
+    </button>
+    <a class="back-home" href="index.html">
+      <svg width="16" height="16" style="vertical-align: middle;"><use href="#icon-arrow-back"/></svg>
+      Home
+    </a>
+    <h1 class="header-title display">Christmas Build Jam · AI Studio</h1>
+  </div>
+  <div class="header-right">
+    <a class="pill-link hide-sm" href="codelab.html">Antigravity Path</a>
+    <a class="pill-link hide-sm" href="resources.html">Resources</a>
+    <span class="time-remaining" id="time-badge">60 min left</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-indicator"></div>
+  </div>
+</header>
+
+<div class="app-body">
+  <nav class="sidebar" id="sidebar-panel">
+    <div class="sidebar-badge">✨ Zero-Install Browser Path</div>
+    <ul class="steps-list">
+      <li class="step-item active" data-step="1">
+        <div class="step-num">1</div>
+        <div class="step-info">
+          <span class="step-label">Open Google AI Studio</span>
+          <span class="step-time">5 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="2">
+        <div class="step-num">2</div>
+        <div class="step-info">
+          <span class="step-label">Pick Your Track</span>
+          <span class="step-time">5 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="3">
+        <div class="step-num">3</div>
+        <div class="step-info">
+          <span class="step-label">Generate Your Live App</span>
+          <span class="step-time">15 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="4">
+        <div class="step-num">4</div>
+        <div class="step-info">
+          <span class="step-label">Test, Break &amp; Polish</span>
+          <span class="step-time">20 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+      <li class="step-item" data-step="5">
+        <div class="step-num">5</div>
+        <div class="step-info">
+          <span class="step-label">Save &amp; Demo Live</span>
+          <span class="step-time">15 min</span>
+        </div>
+        <div class="step-checkbox">✔</div>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="content-container">
+    <div class="content-wrap">
+
+      <!-- Step 1 -->
+      <section class="step-section active" id="sec-1">
+        <h1 class="step-title">1. Open Google AI Studio</h1>
+        <p>Welcome to <strong>Christmas Build Jam: Holiday Edition</strong>! With <strong>Google AI Studio Build</strong>, you can create, preview, and demo a working holiday AI web app right in your browser—<strong>no downloads, no terminal, and no API key files needed</strong>.</p>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">📧 Use a Personal @gmail.com Account</div>
+          <p>Sign in with a <strong>personal Gmail account</strong>—not a work or school Google Workspace account. Company and university IT admins frequently block Google AI Studio.</p>
+        </div>
+
+        <h2>Launch Build Mode (60 Seconds)</h2>
+        <ol>
+          <li>Open <a href="https://aistudio.google.com/" target="_blank">aistudio.google.com</a> in Chrome, Edge, or Safari and sign in with your personal <code>@gmail.com</code> account.</li>
+          <li>In the left sidebar, click <strong>Build</strong> (or <strong>New app</strong>).</li>
+          <li>Confirm <strong>Web App</strong> is selected in the prompt box.</li>
+        </ol>
+
+        <div class="alert alert-tip">
+          <div class="alert-title">🛠️ Already Installed Google Antigravity?</div>
+          <p>If you already have Antigravity installed and want to build locally with Python + FastAPI, switch over to the <a href="codelab.html">Antigravity Local Codelab →</a>. Otherwise, stay right here!</p>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p>You're signed into <code>aistudio.google.com</code> with a personal Gmail account and see the <strong>Build</strong> prompt box.</p>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step-section" id="sec-2">
+        <h1 class="step-title">2. Pick Your Track</h1>
+        <p>Choose one of tonight's 5 holiday tracks below. Selecting a track automatically customizes your <strong>Build prompt</strong> in Step 3 and your <strong>smoke test</strong> in Step 4.</p>
+
+        <div class="track-select-grid" id="track-grid"></div>
+
+        <!-- Custom spec builder for "Your Idea" -->
+        <div id="custom-spec-builder" style="display:none;">
+          <div class="alert alert-tip" style="margin-bottom:16px;">
+            <div class="alert-title">🌟 Build Your Own Holiday App Prompt</div>
+            <p>Fill in these three quick answers and we'll generate a ready-to-paste Google AI Studio Build prompt for Step 3.</p>
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-who">Who is this for?</label>
+            <input type="text" id="spec-who" class="spec-input" placeholder="e.g. Families hosting Christmas dinner with out-of-town guests" />
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-input-field">What's the one thing they type in?</label>
+            <input type="text" id="spec-input-field" class="spec-input" placeholder="e.g. Family arrival times, ages, and dietary preferences" />
+          </div>
+          <div class="spec-field">
+            <label class="paste-label" for="spec-moment">What's the magic moment when it works?</label>
+            <input type="text" id="spec-moment" class="spec-input" placeholder="e.g. A printable San Antonio holiday weekend itinerary with local stops" />
+          </div>
+          <button class="spec-generate-btn" id="spec-generate-btn">Apply to Step 3 Prompt →</button>
+          <p id="custom-saved-msg" style="display:none; color:#5ce08e; font-size:0.9rem; margin-top:10px;">✔ Updated your Step 3 Build prompt! Click Next to generate your app.</p>
+        </div>
+
+        <div class="alert alert-tip">
+          <div class="alert-title">Active Track</div>
+          <p>Selected: <strong class="dyn-track-name">—</strong>. Click <strong>Next</strong> when you're ready to generate your first working version!</p>
+        </div>
+
+        <h3>🎄 Undecided? Paste this into AI Studio Chat first (Optional)</h3>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>You are the track-picker host for GDG San Antonio's Christmas Build Jam.
+Explain these 5 tracks in plain, friendly language, then ask me 3 short questions ((1) Who are you building for? (2) Funny, useful, or heartwarming? (3) Comfort with tech?) and recommend ONE track:
+1. Gift Genie — who you're shopping for + budget -> 3 San Antonio gift ideas + card messages.
+2. Tamale Table — kitchen ingredients + guest count + allergies -> scaled holiday recipe, aisle-sorted shopping list, backwards timeline.
+3. Santa's Inbox — kid's letter -> warm, kid-safe Santa reply + printable Nice List certificate.
+4. Secret Santa Matcher — names, budget, exclusions -> fair code-run draw + Gemini gift hints &amp; reveal messages.
+5. Your Idea — bring your own holiday problem with one user and one demoable flow.</pre>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step-section" id="sec-3">
+        <h1 class="step-title">3. Generate Your Live App</h1>
+        <p>Copy the starter prompt below for <strong class="dyn-track-name">—</strong>, paste it into the Google AI Studio <strong>Build</strong> box, and press Enter. AI Studio will write the app and open an interactive <strong>Live Preview</strong> on the right.</p>
+
+        <span class="paste-label">📝 Paste into Google AI Studio → Build:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre class="dyn-build-prompt"></pre>
+        </div>
+
+        <div class="alert alert-tip">
+          <div class="alert-title">💡 Tip — Watch it build</div>
+          <p>It takes about 30–60 seconds to generate the first working app. While it builds, think about one extra detail that will make your demo feel unmistakably <em>yours</em>.</p>
+        </div>
+
+        <div class="alert alert-checkpoint">
+          <div class="alert-title">✅ Checkpoint</div>
+          <p>Your Live Preview renders on the right with a clean form, a festive holiday theme, and a <strong>"Try Example"</strong> button.</p>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step-section" id="sec-4">
+        <h1 class="step-title">4. Test, Break &amp; Polish</h1>
+        <p>Great demos don't have 10 tabs—they have <strong>one rock-solid flow</strong> that never breaks on stage. Test your Live Preview now with your track's sample input:</p>
+
+        <span class="paste-label">🧪 Try this input in your Live Preview:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre class="dyn-try-input"></pre>
+        </div>
+
+        <h2>Check the 3 Rules Before Polishing</h2>
+        <ol>
+          <li><strong>Hit the magic moment?</strong> Does the output make someone say <em>"oh, that's cool!"</em>?</li>
+          <li><strong>Obeyed every guardrail?</strong> <span class="dyn-guardrail">Check that your track's rules held up!</span></li>
+          <li><strong>Break it on purpose:</strong> Try submitting an empty form or a tricky edge case (like allergies or tight exclusions) to make sure it shows a friendly message instead of crashing.</li>
+        </ol>
+
+        <h2>Quick Polish Prompts (Pick 1 or 2)</h2>
+        <p>Use the chat panel in AI Studio Build to make <strong>one small improvement at a time</strong>:</p>
+
+        <span class="paste-label">✨ Make demos effortless (one-click preset):</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Add 2 clickable "Try Example" preset buttons above the form so I can fill the form with one click during my live demo. Keep everything else working.</pre>
+        </div>
+
+        <span class="paste-label">🖨️ Add Copy &amp; Print buttons:</span>
+        <div class="code-container">
+          <button class="copy-btn">Copy</button>
+          <pre>Add a clean "Copy Result" button and a print-friendly "Print / Save PDF" button (using @media print CSS) so the user can take the output home.</pre>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🚨 If something breaks in preview</div>
+          <p>Copy the exact error text and paste: <em>"Fix this error without changing the working layout: [paste error]"</em>. If a fix fails twice, undo or simplify that feature—don't burn demo time!</p>
+        </div>
+      </section>
+
+      <!-- Step 5 -->
+      <section class="step-section" id="sec-5">
+        <h1 class="step-title">5. Save &amp; Demo Live 🎉</h1>
+        <p>You built a working holiday AI app in the browser with zero installs! Now lock it in and prep your 2–3 minute demo.</p>
+
+        <h2>Optional: Save or Share Your App</h2>
+        <ul>
+          <li><strong>Keep it live for demos:</strong> Leave your AI Studio Live Preview tab open and full-screen ready.</li>
+          <li><strong>Share or deploy (optional):</strong> Click <strong>Share</strong> / <strong>Deploy</strong> in the top bar of AI Studio if you want a public URL to send friends and family, or <strong>Download / Export to GitHub</strong> to keep your code.</li>
+        </ul>
+
+        <div class="alert alert-warning">
+          <div class="alert-title">🔒 Privacy Check Before You Screen-Share</div>
+          <p>Never type real street addresses, phone numbers, or sensitive personal info into your live demo on the free tier.</p>
+        </div>
+
+        <h2>🎤 Your 2-Minute Demo Script (No Slides!)</h2>
+        <ol>
+          <li><strong>15 sec — The Hook:</strong> Say your name, your track (<strong class="dyn-track-name">—</strong>), and who you built it for.</li>
+          <li><strong>90 sec — The Live Magic Moment:</strong> Click your <strong>Try Example</strong> button and run it live on screen.</li>
+          <li><strong>15 sec — One Thing You Learned:</strong> Share one guardrail or polish detail you added.</li>
+        </ol>
+
+        <div class="alert alert-tip alert-checkpoint">
+          <div class="alert-title">🎉 You Shipped Before Christmas!</div>
+          <p>Demos are <strong>2–3 minutes, live working flow only, no slides</strong>. Raise your hand when you're ready to get on the demo list!</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<footer class="footer-nav">
+  <button class="nav-btn" id="prev-btn" disabled>
+    <svg width="18" height="18" style="vertical-align: middle;"><use href="#icon-chevron-left"/></svg>
+    Back
+  </button>
+  <button class="nav-btn primary" id="next-btn">
+    Next
+    <svg width="18" height="18" style="vertical-align: middle;"><use href="#icon-chevron"/></svg>
+  </button>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const trackData = {
+      1: {
+        name: "Gift Genie",
+        emoji: "🎁",
+        desc: "Who you're shopping for + budget → 3 tailored gifts, where to buy in San Antonio, and personal card messages.",
+        color: "var(--accent)",
+        input: "My dad, 62, loves fishing and BBQ, hates gift cards, budget $50.",
+        guardrail: "Make sure it NEVER recommends anything listed under dislikes (like gift cards) and stays under budget.",
+        buildPrompt: `Build a festive, mobile-friendly holiday web app called "Gift Genie" for San Antonio shoppers using Gemini.
+
+What the user enters:
+- Who they're shopping for (age, relationship, what they love, what they hate/dislikes, and budget)
+- Include a one-click "Try Example" button that fills in: "My dad, 62, loves fishing and BBQ, hates gift cards, budget $50."
+
+What the app returns using Gemini (structured cards):
+1. Exactly 3 tailored gift ideas at 3 different price points within the user's budget.
+2. Where to buy each gift locally in San Antonio (e.g., Historic Pearl, Market Square, Academy, Bass Pro, H-E-B, local shops) or online.
+3. A short, warm, copyable personal card message for each gift.
+
+Rules & Guardrails:
+- NEVER suggest anything the recipient hates (e.g. never suggest gift cards if they hate gift cards).
+- Never exceed the stated budget.
+- Keep the UI clean, festive (dark emerald, crimson, warm gold), single-page, with a loading state and a Copy button on each card message.`
+      },
+      2: {
+        name: "Tamale Table",
+        emoji: "🫔",
+        desc: "What's in your kitchen + guest count + allergies → scaled holiday recipe, aisle-sorted grocery list, and backwards cooking timeline.",
+        color: "var(--accent-2)",
+        input: "I have pork, masa, and dried chiles. Feeding 14, 2 vegetarians, dinner at 6pm.",
+        guardrail: "Check that dietary swaps (like vegetarian guests) are clearly separated and the timeline works backwards from dinner time.",
+        buildPrompt: `Build a warm, festive San Antonio holiday cooking planner web app called "Tamale Table" using Gemini.
+
+What the user enters:
+- Ingredients already in their kitchen, number of guests, any diets/allergies, and target dinner time.
+- Include a one-click "Try Example" button that fills in: "I have pork, masa, and dried chiles. Feeding 14, 2 vegetarians, dinner at 6pm."
+
+What the app returns using Gemini in 3 clear tabs or sections:
+1. Scaled Holiday Recipe (tamales, posole, champurrado, or full dinner) scaled accurately for the exact guest count, with clearly labeled vegetarian/allergy swaps.
+2. Interactive Shopping List of ONLY the missing ingredients, sorted by grocery store section (Produce, Meat, Dry Goods, Spices, Dairy) with checkable checkboxes.
+3. Backwards Cooking Timeline working backwards from dinner time (e.g. 6:00 PM serve -> 4:30 PM steam -> 2:00 PM assemble).
+
+Rules & Guardrails:
+- Keep dietary substitutions and allergy reminders clearly highlighted.
+- Keep it single-page with warm holiday colors, clear loading state, and a Print / Copy button.`
+      },
+      3: {
+        name: "Santa's Inbox",
+        emoji: "🎅",
+        desc: "A kid's letter to Santa → warm, kid-safe reply mentioning their exact details + printable Nice List certificate.",
+        color: "var(--amber)",
+        input: "Dear Santa, I'm 7, I want a bike, I helped my little sister learn to read, my dog is Biscuit.",
+        guardrail: "Verify there are NO real street addresses repeated, NO promises of specific expensive gifts, and NO scary 'naughty list' threats.",
+        buildPrompt: `Build a heartwarming, magical web app called "Santa's Inbox" using Gemini.
+
+What the user enters:
+- A child's letter to Santa (first name/age, wishes, something kind they did this year, pet's name, favorite subject).
+- Include a one-click "Try Example" button that fills in: "Dear Santa, I'm 7, I want a bike, I helped my little sister learn to read, my dog is Biscuit."
+
+What the app returns using Gemini:
+1. A warm, cheerful letter back from Santa that specifically mentions details from the kid's letter (like helping their sister and their dog Biscuit).
+2. A beautifully styled, printable "Official Nice List Certificate" displaying the child's name, their kind deed, a North Pole seal, and a "Print / Save PDF" button (@media print).
+
+STRICT SAFETY RULES (must be enforced in system instructions):
+- Keep it 100% kind, warm, and kid-safe.
+- NEVER include, ask for, or repeat real home/street addresses.
+- NEVER promise specific expensive gifts (Santa can celebrate their wish and kindness without guaranteeing a specific big-ticket item).
+- NEVER mention or threaten a "naughty list".`
+      },
+      4: {
+        name: "Secret Santa Matcher",
+        emoji: "🎄",
+        desc: "Names, budget & exclusions → fair code-run draw (no AI cheating!) + Gemini gift hints and spoiler-free reveal messages.",
+        color: "var(--accent-2)",
+        input: "6 people, $25 budget, no spouses, Alex loves coffee, Priya loves plants.",
+        guardrail: "Confirm that code (not Gemini) runs the draw, nobody drew themselves or an excluded spouse, and reveals stay spoiler-free!",
+        buildPrompt: `Build a spoiler-free holiday web app called "Secret Santa Matcher" using JavaScript/TypeScript logic + Gemini.
+
+What the user enters:
+- A list of participants (name, 1–2 likes/interests, and optional exclusions like spouse/sibling they cannot draw) plus a gift budget.
+- Include a one-click "Load 6-Person Example" button with: Alex (coffee, exclude Jordan), Jordan (board games, exclude Alex), Priya (plants, exclude Sam), Sam (cooking, exclude Priya), Maria (mystery books, exclude Carlos), Carlos (running, exclude Maria), budget $25.
+
+CRITICAL ARCHITECTURE RULE:
+- Deterministic TypeScript/JavaScript code MUST run the random Secret Santa draw with constraint checking (nobody draws themselves or anyone in their exclusion list; show a clear error if exclusions are impossible).
+- NEVER ask Gemini to choose, shuffle, or alter the pairings!
+- Pass the already-locked pairings to Gemini ONLY to generate 2 budget-friendly gift hints and a cheerful individual reveal message for each giver.
+- The draw MUST still work cleanly even if AI hint generation fails.
+
+UI & Spoiler-Free Flow:
+- Hide all matches by default behind individual "Click to Reveal for [Name]" cards with a "Copy Reveal Message" button so nobody sees anyone else's secret match on screen.`
+      },
+      99: {
+        name: "Your Idea",
+        emoji: "🌟",
+        desc: "Got a holiday problem that doesn't fit a track? Set one user, one input, and one magic moment.",
+        color: "var(--cream-dim)",
+        input: "Test with the sample input you described in Step 2 and verify the magic moment live.",
+        guardrail: "Check that your app solves ONE focused holiday problem cleanly without extra logins or cluttered tabs.",
+        buildPrompt: `Build a focused, festive holiday web app using Gemini for GDG San Antonio's Christmas Build Jam.
+
+- Who it's for: [Describe your user from Step 2]
+- What they type in: [Describe the single input from Step 2]
+- The magic moment when it works: [Describe the output from Step 2]
+
+Requirements:
+- Keep it single-page, mobile-friendly, with a festive dark holiday theme.
+- Include a one-click "Try Example" button so I can demo it effortlessly in 2–3 minutes.
+- Add clear loading and error states, and keep out-of-scope features (logins, databases) out of tonight's build.`
+      }
+    };
+
+    const steps = [
+      { id: 1, duration: 5,  el: document.getElementById('sec-1') },
+      { id: 2, duration: 5,  el: document.getElementById('sec-2') },
+      { id: 3, duration: 15, el: document.getElementById('sec-3') },
+      { id: 4, duration: 20, el: document.getElementById('sec-4') },
+      { id: 5, duration: 15, el: document.getElementById('sec-5') }
+    ];
+
+    const totalSteps = steps.length;
+    let currentStep = 1;
+
+    const sidebar = document.getElementById('sidebar-panel');
+    const menuBtn = document.getElementById('menu-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const timeBadge = document.getElementById('time-badge');
+    const progressIndicator = document.getElementById('progress-indicator');
+    const stepItems = document.querySelectorAll('.step-item');
+    const contentContainer = document.querySelector('.content-container');
+
+    function updateUI(stepIndex) {
+      if (stepIndex < 1 || stepIndex > totalSteps) return;
+      currentStep = stepIndex;
+
+      steps.forEach(s => s.el.classList.toggle('active', s.id === currentStep));
+      stepItems.forEach((item, idx) => {
+        const n = idx + 1;
+        item.classList.toggle('active', n === currentStep);
+        item.classList.toggle('completed', n < currentStep);
+      });
+
+      let remaining = 0;
+      for (let i = currentStep - 1; i < totalSteps; i++) remaining += steps[i].duration;
+      timeBadge.textContent = `${remaining} min left`;
+
+      progressIndicator.style.width = `${((currentStep - 1) / (totalSteps - 1)) * 100}%`;
+      prevBtn.disabled = currentStep === 1;
+      nextBtn.innerHTML = currentStep === totalSteps
+        ? `Done <svg width="18" height="18" style="vertical-align:middle;"><use href="#icon-chevron"/></svg>`
+        : `Next <svg width="18" height="18" style="vertical-align:middle;"><use href="#icon-chevron"/></svg>`;
+
+      contentContainer.scrollTop = 0;
+      window.location.hash = `step-${currentStep}`;
+      sidebar.classList.remove('open');
+    }
+
+    function checkHash() {
+      const match = window.location.hash.match(/^#step-(\d+)$/);
+      updateUI(match ? Math.min(Math.max(parseInt(match[1], 10), 1), totalSteps) : 1);
+    }
+
+    window.addEventListener('hashchange', checkHash);
+    stepItems.forEach(item => {
+      item.addEventListener('click', () => updateUI(parseInt(item.getAttribute('data-step'), 10)));
+    });
+    prevBtn.addEventListener('click', () => { if (currentStep > 1) updateUI(currentStep - 1); });
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < totalSteps) updateUI(currentStep + 1);
+      else window.location.href = 'index.html';
+    });
+    menuBtn.addEventListener('click', e => { e.stopPropagation(); sidebar.classList.toggle('open'); });
+    document.addEventListener('click', e => {
+      if (!sidebar.contains(e.target) && e.target !== menuBtn) sidebar.classList.remove('open');
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(btn.nextElementSibling.textContent).then(() => {
+          btn.textContent = 'Copied!';
+          btn.style.background = 'var(--green)';
+          btn.style.color = '#000';
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.style.background = 'rgba(244,236,220,0.08)';
+            btn.style.color = 'var(--cream-dim)';
+          }, 2000);
+        });
+      });
+    });
+
+    const grid = document.getElementById('track-grid');
+    const trackIds = Object.keys(trackData).map(Number);
+    trackIds.forEach(id => {
+      const t = trackData[id];
+      const card = document.createElement('div');
+      card.className = 'track-select-card';
+      card.setAttribute('data-track-id', id);
+      card.style.setProperty('--c', t.color);
+      card.innerHTML = `
+        <div class="tsc-header">
+          <span class="tsc-emoji">${t.emoji}</span>
+          <h3 class="tsc-title">${t.name}</h3>
+        </div>
+        <p class="tsc-desc">${t.desc}</p>
+        <button class="tsc-btn">Select Track</button>`;
+      card.addEventListener('click', () => selectTrack(id));
+      grid.appendChild(card);
+    });
+
+    function updateTrackContent(id) {
+      const t = trackData[id];
+      if (!t) return;
+      document.querySelectorAll('.dyn-track-name').forEach(el => el.textContent = t.name);
+      document.querySelectorAll('.dyn-build-prompt').forEach(el => el.textContent = t.buildPrompt);
+      document.querySelectorAll('.dyn-try-input').forEach(el => el.textContent = t.input);
+      document.querySelectorAll('.dyn-guardrail').forEach(el => el.textContent = t.guardrail);
+    }
+
+    function selectTrack(id) {
+      localStorage.setItem('selectedTrackAIStudio', id);
+      document.querySelectorAll('.track-select-card').forEach(card => {
+        const isSelected = parseInt(card.getAttribute('data-track-id'), 10) === id;
+        card.classList.toggle('selected', isSelected);
+        const btn = card.querySelector('.tsc-btn');
+        if (btn) btn.textContent = isSelected ? 'Selected' : 'Select Track';
+      });
+      updateTrackContent(id);
+      const isCustom = id === Math.max(...trackIds);
+      document.getElementById('custom-spec-builder').style.display = isCustom ? 'block' : 'none';
+    }
+
+    const savedTrack = parseInt(localStorage.getItem('selectedTrackAIStudio'), 10);
+    if (trackIds.includes(savedTrack)) selectTrack(savedTrack);
+    else selectTrack(trackIds[0]);
+
+    const specBtn = document.getElementById('spec-generate-btn');
+    if (specBtn) {
+      specBtn.addEventListener('click', () => {
+        const who = document.getElementById('spec-who').value.trim();
+        const input = document.getElementById('spec-input-field').value.trim();
+        const moment = document.getElementById('spec-moment').value.trim();
+        if (!who || !input || !moment) { alert('Please fill in all three fields first.'); return; }
+        trackData[99].buildPrompt = `Build a focused, festive holiday web app using Gemini for GDG San Antonio's Christmas Build Jam.\n\n- Who it's for: ${who}\n- What they type in: ${input}\n- The magic moment when it works: ${moment}\n\nRequirements:\n- Keep it single-page, mobile-friendly, with a festive dark holiday theme.\n- Include a one-click "Try Example" button so I can demo it effortlessly in 2–3 minutes.\n- Add clear loading and error states, and skip logins or complex databases tonight.`;
+        trackData[99].input = input;
+        updateTrackContent(99);
+        document.getElementById('custom-saved-msg').style.display = 'block';
+      });
+    }
+
+    checkHash();
+  });
+</script>
+</body>
+</html>

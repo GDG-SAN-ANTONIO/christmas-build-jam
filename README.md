@@ -7,16 +7,25 @@
 
 ---
 
-## Before You Arrive
+## Two Ways to Build Tonight
 
-Install these four things so you're ready to go the moment doors open:
+### Option 1 — Google AI Studio in Your Browser (Recommended · Zero Installs!)
+All you need is a browser and a **personal `@gmail.com` account** (avoid work/school Google Workspace accounts, which often block AI Studio). Works even on Chromebooks or locked-down laptops.
+
+👉 **[Start the 5-Step Google AI Studio Codelab](https://gdg-san-antonio.github.io/christmas-build-jam/aistudio.html)**
+
+### Option 2 — Local Build with Google Antigravity (If Installed)
+Already have Antigravity installed or want to build locally with Python + FastAPI? Install these four things:
 
 | Tool | Where to get it |
 |---|---|
+| **Personal `@gmail.com` account** | Use the same personal Gmail for Antigravity and AI Studio |
 | **Antigravity** | [antigravity.google/download](https://antigravity.google/download) |
 | **uv** (Python manager) | [astral.sh/uv](https://astral.sh/uv) |
-| **Git + GitHub account** | [git-scm.com](https://git-scm.com) |
+| **Git + GitHub account** (or Download ZIP) | [git-scm.com](https://git-scm.com) |
 | **Free Gemini API key** | [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) — free tier covers the whole event |
+
+👉 **[Open the 8-Step Antigravity Local Codelab](https://gdg-san-antonio.github.io/christmas-build-jam/codelab.html)**
 
 ---
 
